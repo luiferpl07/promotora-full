@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Playfair_Display, Montserrat, Pinyon_Script } from "next/font/google";
 import "./globals.css";
 import SmoothScrolling from "@/components/SmoothScrolling";
+import PageTransition from "@/components/PageTransition";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -35,6 +36,7 @@ export default function RootLayout({
     <html lang="es" className={`${playfair.variable} ${montserrat.variable} ${pinyon.variable}`}>
       <body className="antialiased overflow-x-hidden font-sans bg-[var(--color-pf-bg)] text-[var(--color-pf-dark)]">
         <SmoothScrolling>
+          <PageTransition />
           {children}
         </SmoothScrolling>
       </body>

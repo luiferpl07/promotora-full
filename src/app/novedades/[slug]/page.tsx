@@ -4,16 +4,11 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import ScrollBadge from "@/components/ScrollBadge";
 import { useRef, useState, useEffect } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
+import { usePageMotion } from "@/hooks/usePageMotion";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger, useGSAP);
-}
 
 interface NewsItem {
   id: string;
@@ -45,20 +40,7 @@ export default function NovedadDetail() {
       .finally(() => setLoading(false));
   }, [params.slug]);
 
-  // Hero animation — runs once on mount
-  useEffect(() => {
-    gsap.fromTo(".hero-title-line", { y: 100, opacity: 0 }, { y: 0, opacity: 1, duration: 1.5, ease: "power4.out", stagger: 0.2 });
-    gsap.fromTo(".hero-script", { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 2, ease: "power2.out", delay: 0.4 });
-  }, []);
-
-  useGSAP(() => {
-    if (!novedad) return;
-
-    const revealElements = gsap.utils.toArray("[data-reveal]") as HTMLElement[];
-    revealElements.forEach((el) => {
-      gsap.fromTo(el, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 85%", once: true } });
-    });
-  }, { scope: container, dependencies: [novedad] });
+  usePageMotion(container, [novedad]);
 
   const formatDate = (dateStr: string) => {
     const d = new Date(dateStr);
@@ -92,7 +74,7 @@ export default function NovedadDetail() {
           </div>
         </section>
 
-        <section className="bg-[var(--color-pf-bg)] text-[var(--color-pf-dark)] py-[clamp(80px,10vw,150px)] px-6 md:px-12 relative z-20">
+        <section data-arch-edge="14" className="bg-[var(--color-pf-bg)] text-[var(--color-pf-dark)] -mt-[14vh] pt-[calc(14vh+3rem)] pb-[clamp(80px,10vw,150px)] px-6 md:px-12 relative z-20">
           <div className="max-w-[800px] mx-auto">
             <p data-reveal className="text-[18px] leading-[1.9] text-[var(--color-pf-navy)]/80 font-light mb-12">
               {novedad.resumen}

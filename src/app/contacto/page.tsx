@@ -4,14 +4,9 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import ScrollBadge from "@/components/ScrollBadge";
 import { useRef, useState, useEffect } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
+import { usePageMotion } from "@/hooks/usePageMotion";
 import Image from "next/image";
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger, useGSAP);
-}
 
 export default function Contacto() {
   const container = useRef<HTMLDivElement>(null);
@@ -34,63 +29,7 @@ export default function Contacto() {
     }).catch(console.error);
   }, []);
 
-  useGSAP(() => {
-    // Hero Text Reveal
-    gsap.fromTo(
-      ".hero-title-line",
-      { y: 100, opacity: 0 },
-      { y: 0, opacity: 1, duration: 1.5, ease: "power4.out", stagger: 0.15 }
-    );
-    gsap.fromTo(
-      ".hero-script",
-      { opacity: 0, scale: 0.9 },
-      { opacity: 1, scale: 1, duration: 2, ease: "power2.out", delay: 0.5 }
-    );
-
-    // Fade up texts
-    const revealElements = gsap.utils.toArray("[data-reveal]") as HTMLElement[];
-    revealElements.forEach((el) => {
-      gsap.fromTo(
-        el,
-        { y: 60, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 1.2,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 85%",
-            once: true,
-          },
-        }
-      );
-    });
-
-    // Parallax
-    const parallaxElements = gsap.utils.toArray("[data-parallax]") as HTMLElement[];
-    parallaxElements.forEach((el) => {
-      const img = el.querySelector("[data-zoom]");
-      if (img) {
-        gsap.fromTo(
-          img,
-          { scale: 1, y: "-10%" },
-          {
-            scale: 1.15,
-            y: "10%",
-            ease: "none",
-            scrollTrigger: {
-              trigger: el,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: true,
-            },
-          }
-        );
-      }
-    });
-
-  }, { scope: container });
+  usePageMotion(container, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -151,7 +90,7 @@ export default function Contacto() {
         </section>
 
         {/* Concierge Form & Map */}
-        <section id="contacto" className="relative bg-[var(--color-pf-bg)] text-[var(--color-pf-dark)] py-32 px-6 md:px-12 overflow-hidden">
+        <section id="contacto" data-arch-edge="14" className="relative z-20 -mt-[14vh] bg-[var(--color-pf-bg)] text-[var(--color-pf-dark)] pt-[calc(14vh+4rem)] pb-32 px-6 md:px-12 overflow-hidden">
           
           <div className="max-w-[1500px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16 md:gap-24 items-start">
             

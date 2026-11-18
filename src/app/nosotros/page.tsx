@@ -5,14 +5,11 @@ import Footer from "@/components/Footer";
 import ScrollBadge from "@/components/ScrollBadge";
 import { useRef, useState, useEffect } from "react";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { usePageMotion } from "@/hooks/usePageMotion";
 import Image from "next/image";
 import Link from "next/link";
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger, useGSAP);
-}
 
 interface Advisor {
   id: string; nombre: string; rol: string; proyectoAsignado: string | null;
@@ -37,26 +34,14 @@ export default function Nosotros() {
     }).catch(console.error);
   }, []);
 
-  // Hero animation — runs once on mount
-  useEffect(() => {
-    gsap.fromTo(".hero-title-line", { y: 100, opacity: 0 }, { y: 0, opacity: 1, duration: 1.5, ease: "power4.out", stagger: 0.2 });
-    gsap.fromTo(".hero-script", { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 2, ease: "power2.out", delay: 0.4 });
-  }, []);
+  usePageMotion(container, [asesores, config]);
 
+  // The figures backdrop drifts slower than the page, like a distant layer.
   useGSAP(() => {
-    const revealElements = gsap.utils.toArray("[data-reveal]") as HTMLElement[];
-    revealElements.forEach((el) => {
-      gsap.fromTo(el, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 85%", once: true } });
-    });
-    const parallaxElements = gsap.utils.toArray("[data-parallax]") as HTMLElement[];
-    parallaxElements.forEach((el) => {
-      const img = el.querySelector("[data-zoom]");
-      if (img) { gsap.fromTo(img, { scale: 1, y: "-10%" }, { scale: 1.15, y: "10%", ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } }); }
-    });
-    if (cifrasImgRef.current && cifrasRef.current) {
-      gsap.to(cifrasImgRef.current, { y: -150, scale: 1.1, ease: "none", scrollTrigger: { trigger: cifrasRef.current, start: "top bottom", end: "bottom top", scrub: true } });
-    }
-  }, { scope: container, dependencies: [asesores, config] });
+    if (!cifrasImgRef.current || !cifrasRef.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    gsap.fromTo(cifrasImgRef.current, { yPercent: -6 }, { yPercent: 6, ease: "none", scrollTrigger: { trigger: cifrasRef.current, start: "top bottom", end: "bottom top", scrub: 0.5 } });
+  }, { scope: container });
 
   const valores = [
     { titulo: "Transparencia", texto: "Actuamos con integridad y claridad en cada proceso y comunicación." },
@@ -108,7 +93,7 @@ export default function Nosotros() {
           </div>
         </section>
 
-        <section className="bg-[var(--color-pf-bg)] text-[var(--color-pf-dark)] py-24 px-6 md:px-12 text-center border-b border-black/10 relative z-20">
+        <section data-arch-edge="14" className="bg-[var(--color-pf-bg)] text-[var(--color-pf-dark)] -mt-[14vh] pt-[calc(14vh+4rem)] pb-24 px-6 md:px-12 text-center border-b border-black/10 relative z-20">
            <div className="max-w-[1000px] mx-auto">
               <h2 data-reveal className="font-serif font-light text-[clamp(30px,4.5vw,54px)] leading-[1.2] tracking-[-0.02em] text-[var(--color-pf-navy)]">
                 {config.empresa_descripcion || "Desarrollamos proyectos campestres pensados para el retiro y la inversión, combinando urbanismo de alta calidad con la tranquilidad del entorno natural."}

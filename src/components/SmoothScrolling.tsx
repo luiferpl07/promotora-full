@@ -1,48 +1,42 @@
 "use client";
 
-import { ReactLenis, useLenis } from "lenis/react";
+import { ReactLenis, type LenisRef } from "lenis/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef } from "react";
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
+gsap.registerPlugin(ScrollTrigger);
 
-export default function SmoothScrolling({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const lenisRef = useRef<any>(null);
+// Exponential ease-out: the scroll keeps gliding after the wheel stops and
+// settles without a visible end, the same deceleration as the reveals.
+const expoOut = (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t));
+
+export default function SmoothScrolling({ children }: { children: React.ReactNode }) {
+  const lenisRef = useRef<LenisRef>(null);
 
   useEffect(() => {
-    // Check lenis inside the update loop so it works even after React mounts
-    function update(time: number) {
-      if (lenisRef.current?.lenis) {
-        lenisRef.current.lenis.raf(time * 1000);
-      }
-    }
-    
+    // Lenis and ScrollTrigger share GSAP's ticker so scrubbed animations
+    // read the exact same scroll position Lenis just rendered.
+    const update = (time: number) => lenisRef.current?.lenis?.raf(time * 1000);
     gsap.ticker.add(update);
     gsap.ticker.lagSmoothing(0);
 
-    // Refresh after DOM load to ensure maxScroll is correct for GSAP pins
-    const timer = setTimeout(() => {
-      ScrollTrigger.refresh();
-      if (lenisRef.current?.lenis) {
-        lenisRef.current.lenis.resize();
-      }
-    }, 1000);
+    const lenis = lenisRef.current?.lenis;
+    lenis?.on("scroll", ScrollTrigger.update);
 
     return () => {
       gsap.ticker.remove(update);
-      clearTimeout(timer);
+      lenis?.off("scroll", ScrollTrigger.update);
     };
   }, []);
 
   return (
-    <ReactLenis ref={lenisRef} root options={{ lerp: 0.1, duration: 1.5, smoothWheel: true }} autoRaf={false}>
+    <ReactLenis
+      ref={lenisRef}
+      root
+      autoRaf={false}
+      options={{ duration: 1.2, easing: expoOut, smoothWheel: true, touchMultiplier: 1.5 }}
+    >
       {children}
     </ReactLenis>
   );

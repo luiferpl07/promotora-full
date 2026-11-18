@@ -149,13 +149,30 @@ html.lenis, html.lenis body {
   100% { transform: translateY(100%); opacity: 0; }
 }
 
+.pf-hero-scroll-line {
+  animation: heroScrollLine 1.8s cubic-bezier(0.75, 0, 0.25, 1) infinite;
+}
+
+/* ── Page curtain ────────────────────────────────────────────────────
+   The first paint is under the curtain so the intro can lift it. If the
+   script never takes over, this hides it anyway so the page is readable. */
+.pf-curtain--boot {
+  animation: pfCurtainFailsafe 0s linear 5s forwards;
+}
+
+@keyframes pfCurtainFailsafe {
+  to {
+    visibility: hidden;
+  }
+}
+
 /* ── Reduced motion: disable non-essential animations ─────────────── */
 @media (prefers-reduced-motion: reduce) {
   .sway-animation,
   .sway-animation-alt {
     animation: none;
   }
-  [style*="heroScrollLine"] {
+  .pf-hero-scroll-line {
     animation: none;
     opacity: 0.5;
   }

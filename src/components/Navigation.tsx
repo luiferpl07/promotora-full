@@ -1,20 +1,58 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+
+/** Relative lightness (0–1) of a computed CSS color, or null if transparent. */
+function lightnessOf(color: string): number | null {
+  const nums = (color.match(/-?[\d.]+(?:e-?\d+)?/gi) || []).map(Number);
+  // Perceptual spaces carry lightness first: 0–1 for ok*, 0–100 for lab/lch.
+  if (/^(ok)?(lab|lch)\(/.test(color)) {
+    const alpha = nums.length > 3 ? nums[3] : 1;
+    if (alpha <= 0.5) return null;
+    return color.startsWith("ok") ? nums[0] : nums[0] / 100;
+  }
+  // rgb()/rgba() use 0–255; color(srgb …) uses 0–1.
+  const scale = color.startsWith("color(") ? 1 : 255;
+  const [r, g, b, a = 1] = nums;
+  if (r === undefined || a <= 0.5) return null;
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / scale;
+}
+
+/** Theme of the surface under the point (x, y), ignoring the nav itself. */
+function themeAt(x: number, y: number, nav: Element | null): "dark" | "light" {
+  for (const hit of document.elementsFromPoint(x, y)) {
+    if (nav?.contains(hit)) continue;
+    let node: HTMLElement | null = hit as HTMLElement;
+    while (node && node !== document.documentElement) {
+      const declared = node.dataset?.theme;
+      if (declared === "dark" || declared === "light") return declared;
+      const style = getComputedStyle(node);
+      if (style.backgroundImage.includes("url(")) return "dark";
+      const l = lightnessOf(style.backgroundColor);
+      if (l !== null) return l < 0.5 ? "dark" : "light";
+      node = node.parentElement;
+    }
+  }
+  return "light";
+}
 
 interface NavigationProps {
   customLogo?: string;
 }
 
 export default function Navigation({ customLogo }: NavigationProps = {}) {
-  const [scrolled, setScrolled] = useState(false);
-  const [midScroll, setMidScroll] = useState(false);
+  // `light` = the nav sits over a light surface and needs its solid, dark-text
+  // treatment; `dark` = it floats transparent over a photo or navy section.
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [compact, setCompact] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [config, setConfig] = useState<Record<string, string>>({});
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
+  const scrolled = theme === "light";
 
   useEffect(() => {
     fetch("/api/site-config").then(r => r.json()).then(setConfig).catch(console.error);
@@ -29,24 +67,32 @@ export default function Navigation({ customLogo }: NavigationProps = {}) {
   };
 
   useEffect(() => {
-    // Transparent for the entire hero (one full viewport height); solid
-    // only once it has scrolled completely out of view — no early cutoff.
-    const onScroll = () => {
-      const vh = window.innerHeight;
-      const y = window.scrollY;
-      setScrolled(y >= vh);
-      // midScroll: subtle blur starts at ~8% of hero height to create
-      // a gentle integration feel without a hard cut
-      setMidScroll(y > vh * 0.08 && y < vh);
+    // Read whatever surface is actually under the bar instead of guessing
+    // from the scroll offset, so it flips exactly when a section's edge (or
+    // a rising dome) passes beneath it, on every page.
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const nav = navRef.current;
+      const y = nav ? nav.getBoundingClientRect().height / 2 : 40;
+      setTheme(themeAt(window.innerWidth / 2, y, nav));
+      setCompact(window.scrollY > 40);
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    measure();
+    // Pages mount under the route curtain; measure again once it has lifted.
+    window.addEventListener("pf:revealed", schedule);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pf:revealed", schedule);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
     };
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     if (menuOpen) {
@@ -60,12 +106,13 @@ export default function Navigation({ customLogo }: NavigationProps = {}) {
     <>
       <div className="fixed top-0 left-0 right-0 z-[90] flex justify-center w-full pointer-events-none">
         <nav
-          className={`pointer-events-auto w-full items-center transition-all duration-700 ease-in-out px-5 md:px-12 py-3 md:py-5 ${
+          ref={navRef}
+          className={`pointer-events-auto w-full items-center transition-[background-color,border-color,padding,backdrop-filter] duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] px-5 md:px-12 ${
+            compact ? "py-3 md:py-4" : "py-3 md:py-5"
+          } ${
             scrolled
-              ? "border-b border-[#cba76b]/40 shadow-sm bg-[rgba(247,244,237,.95)] backdrop-blur-md"
-              : midScroll
-              ? "border-b border-white/10 shadow-none bg-[rgba(22,32,58,0.18)] backdrop-blur-sm"
-              : "border-b border-transparent shadow-none bg-transparent"
+              ? "border-b border-[#cba76b]/40 bg-[rgba(247,244,237,.92)] backdrop-blur-md"
+              : "border-b border-transparent bg-transparent"
           }`}
         >
           {/* Mobile Header */}
@@ -88,7 +135,7 @@ export default function Navigation({ customLogo }: NavigationProps = {}) {
                 alt="Promotoras Full"
                 width={customLogo ? 120 : 280}
                 height={customLogo ? 120 : 70}
-                className={`w-auto block transition-all duration-500 ease-in-out ${scrolled ? "h-[38px]" : "h-[48px]"}`}
+                className={`w-auto block transition-all duration-500 ease-in-out ${compact ? "h-[38px]" : "h-[48px]"}`}
               />
             </Link>
 
@@ -114,7 +161,7 @@ export default function Navigation({ customLogo }: NavigationProps = {}) {
                 alt="Promotoras Full"
                 width={customLogo ? 150 : 400}
                 height={customLogo ? 150 : 100}
-                className={`w-auto block transition-all duration-500 ease-in-out origin-center ${scrolled ? (customLogo ? "h-[60px] xl:h-[75px]" : "h-[45px] xl:h-[60px] scale-100") : (customLogo ? "h-[80px] xl:h-[100px]" : "h-[65px] xl:h-[80px] scale-110 xl:scale-125")}`}
+                className={`w-auto block transition-all duration-500 ease-in-out origin-center ${compact ? (customLogo ? "h-[60px] xl:h-[75px]" : "h-[45px] xl:h-[60px] scale-100") : (customLogo ? "h-[80px] xl:h-[100px]" : "h-[65px] xl:h-[80px] scale-110 xl:scale-125")}`}
               />
             </Link>
 
@@ -126,9 +173,13 @@ export default function Navigation({ customLogo }: NavigationProps = {}) {
               </div>
               <Link
                 href="/contacto"
-                className="group flex items-center gap-3 px-8 py-4 rounded-full bg-[var(--color-pf-navy)] !text-white hover:bg-[var(--color-pf-gold)] hover:!text-[var(--color-pf-navy)] transition-colors shadow-lg whitespace-nowrap"
+                className={`group flex items-center gap-3 px-8 py-4 rounded-full transition-colors duration-500 shadow-[0_8px_24px_-12px_rgba(22,32,58,0.5)] whitespace-nowrap ${
+                  scrolled
+                    ? "bg-[var(--color-pf-navy)] !text-white hover:bg-[var(--color-pf-gold)] hover:!text-[var(--color-pf-navy)]"
+                    : "bg-[var(--color-pf-bg)] !text-[var(--color-pf-navy)] hover:bg-[var(--color-pf-gold)]"
+                }`}
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--color-pf-gold)] group-hover:!text-[var(--color-pf-navy)] transition-colors flex-shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`group-hover:!text-[var(--color-pf-navy)] transition-colors flex-shrink-0 ${scrolled ? "text-[var(--color-pf-gold)]" : "text-[var(--color-pf-navy)]"}`}>
                   <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                   <line x1="16" y1="2" x2="16" y2="6"></line>
                   <line x1="8" y1="2" x2="8" y2="6"></line>

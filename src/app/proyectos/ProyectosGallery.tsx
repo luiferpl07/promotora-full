@@ -4,15 +4,10 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import ScrollBadge from "@/components/ScrollBadge";
 import { useRef, useState, useMemo } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
+import { usePageMotion } from "@/hooks/usePageMotion";
 import Image from "next/image";
 import Link from "next/link";
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger, useGSAP);
-}
 
 export interface Project {
   id: string; nombre: string; slug: string; descripcion: string;
@@ -44,28 +39,7 @@ export default function ProyectosGallery({ proyectos }: { proyectos: Project[] }
     ? proyectos
     : proyectos.filter(p => p.ubicacionTexto && ciudadFromUbicacion(p.ubicacionTexto) === ubicacion);
 
-  // Hero animation — runs once on mount
-  useGSAP(() => {
-    gsap.fromTo(".hero-title-line", { y: 100, opacity: 0 }, { y: 0, opacity: 1, duration: 1.5, ease: "power4.out", stagger: 0.2 });
-    gsap.fromTo(".hero-script", { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 2, ease: "power2.out", delay: 0.4 });
-  }, { scope: container });
-
-  useGSAP(() => {
-    const revealElements = gsap.utils.toArray("[data-reveal]") as HTMLElement[];
-    revealElements.forEach((el) => {
-      gsap.fromTo(el, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 85%", once: true } });
-    });
-
-    const parallaxElements = gsap.utils.toArray("[data-parallax]") as HTMLElement[];
-    parallaxElements.forEach((el) => {
-      const img = el.querySelector("[data-zoom]");
-      if (img) {
-        gsap.fromTo(img, { scale: 1, y: "-10%" }, { scale: 1.15, y: "10%", ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
-      }
-    });
-
-    ScrollTrigger.refresh();
-  }, { scope: container, dependencies: [visibles.length, ubicacion] });
+  usePageMotion(container, [visibles.length, ubicacion]);
 
   const getHeroImg = (p: Project) => p.images?.find(i => i.tipo === "hero")?.url || p.imgHero;
 
@@ -100,7 +74,7 @@ export default function ProyectosGallery({ proyectos }: { proyectos: Project[] }
         </section>
 
         {/* Gallery Section */}
-        <section className="bg-[var(--color-pf-bg)] text-[var(--color-pf-dark)] py-[clamp(100px,15vw,220px)] relative rounded-t-[40px] md:rounded-t-[80px] shadow-2xl">
+        <section data-arch-edge="14" className="bg-[var(--color-pf-bg)] text-[var(--color-pf-dark)] -mt-[14vh] py-[clamp(100px,15vw,220px)] relative z-20">
           <div className="max-w-[1500px] mx-auto px-[5%]">
 
             {/* Filtro por ubicación */}

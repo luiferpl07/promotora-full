@@ -4,15 +4,10 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import ScrollBadge from "@/components/ScrollBadge";
 import { useRef, useState, useEffect } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
+import { usePageMotion } from "@/hooks/usePageMotion";
 import Image from "next/image";
 import Link from "next/link";
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger, useGSAP);
-}
 
 interface NewsItem {
   id: string;
@@ -37,26 +32,7 @@ export default function Novedades() {
       .catch(console.error);
   }, []);
 
-  // Hero animation — runs once on mount
-  useEffect(() => {
-    gsap.fromTo(".hero-title-line", { y: 100, opacity: 0 }, { y: 0, opacity: 1, duration: 1.5, ease: "power4.out", stagger: 0.2 });
-    gsap.fromTo(".hero-script", { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 2, ease: "power2.out", delay: 0.4 });
-  }, []);
-
-  useGSAP(() => {
-    const revealElements = gsap.utils.toArray("[data-reveal]") as HTMLElement[];
-    revealElements.forEach((el) => {
-      gsap.fromTo(el, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 85%", once: true } });
-    });
-
-    const parallaxElements = gsap.utils.toArray("[data-parallax]") as HTMLElement[];
-    parallaxElements.forEach((el) => {
-      const img = el.querySelector("[data-zoom]");
-      if (img) {
-        gsap.fromTo(img, { scale: 1, y: "-10%" }, { scale: 1.15, y: "10%", ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
-      }
-    });
-  }, { scope: container, dependencies: [novedades] });
+  usePageMotion(container, [novedades]);
 
   const formatDate = (dateStr: string) => {
     const d = new Date(dateStr);
@@ -91,7 +67,7 @@ export default function Novedades() {
           </div>
         </section>
 
-        <section className="bg-[var(--color-pf-bg)] text-[var(--color-pf-dark)] py-[clamp(100px,15vw,220px)] px-6 md:px-12 relative z-20">
+        <section data-arch-edge="14" className="bg-[var(--color-pf-bg)] text-[var(--color-pf-dark)] -mt-[14vh] py-[clamp(100px,15vw,220px)] px-6 md:px-12 relative z-20">
           <div className="max-w-[1500px] mx-auto">
             <div className="overflow-hidden mb-20">
               <div data-reveal className="flex items-baseline gap-[16px] text-[10px] tracking-[0.34em] uppercase text-[var(--color-pf-navy)]/50 mb-[26px]">

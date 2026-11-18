@@ -4,17 +4,12 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import ScrollBadge from "@/components/ScrollBadge";
 import { useRef, useState, useEffect } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
+import { usePageMotion } from "@/hooks/usePageMotion";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import ProjectShowroom, { ShowroomLot } from "@/components/ProjectShowroom";
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger, useGSAP);
-}
 
 interface ProjectImage { url: string; tipo: string; alt: string | null; }
 interface Project {
@@ -62,28 +57,7 @@ export default function ProjectDetail() {
     img.src = project.planoUrl;
   }, [project?.planoUrl]);
 
-  // Hero animation — runs once on mount
-  useEffect(() => {
-    gsap.fromTo(".hero-title-line", { y: 100, opacity: 0 }, { y: 0, opacity: 1, duration: 1.5, ease: "power4.out", stagger: 0.2 });
-    gsap.fromTo(".hero-script", { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 2, ease: "power2.out", delay: 0.4 });
-  }, []);
-
-  useGSAP(() => {
-    if (!project) return;
-
-    const revealElements = gsap.utils.toArray("[data-reveal]") as HTMLElement[];
-    revealElements.forEach((el) => {
-      gsap.fromTo(el, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 85%", once: true } });
-    });
-
-    const parallaxElements = gsap.utils.toArray("[data-parallax]") as HTMLElement[];
-    parallaxElements.forEach((el) => {
-      const img = el.querySelector("[data-zoom]");
-      if (img) {
-        gsap.fromTo(img, { scale: 1, y: "-10%" }, { scale: 1.15, y: "10%", ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
-      }
-    });
-  }, { scope: container, dependencies: [project] });
+  usePageMotion(container, [project]);
 
   if (loading) return <div className="min-h-screen bg-[var(--color-pf-bg)] flex items-center justify-center">Cargando proyecto...</div>;
   if (!project) return <div className="min-h-screen bg-[var(--color-pf-bg)] flex items-center justify-center">Proyecto no encontrado.</div>;
@@ -124,7 +98,7 @@ export default function ProjectDetail() {
         </section>
 
         {/* 2. Barra de Cifras Clave (Quick Stats) */}
-        <section className="bg-[var(--color-pf-bg)] border-b border-[var(--color-pf-gold)]/20 text-[var(--color-pf-navy)] py-12 px-6">
+        <section data-arch-edge="14" className="relative z-20 -mt-[14vh] bg-[var(--color-pf-bg)] border-b border-[var(--color-pf-gold)]/20 text-[var(--color-pf-navy)] pt-[calc(14vh+3rem)] pb-12 px-6">
           <div className="max-w-[1400px] mx-auto flex flex-wrap justify-center md:grid md:grid-cols-4 gap-8 md:gap-4 divide-y md:divide-y-0 md:divide-x divide-[var(--color-pf-navy)]/10">
             {project.lotes && (
               <div data-reveal className="text-center px-4 w-full md:w-auto pt-6 md:pt-0">
