@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { LOT_ESTADOS } from "@/lib/lotStatus";
 
 interface IncomingLot {
   codigo?: string | null;
@@ -9,7 +10,7 @@ interface IncomingLot {
   estado?: string | null;
 }
 
-const ESTADOS = new Set(["disponible", "reservado", "vendido"]);
+const ESTADOS = new Set<string>(LOT_ESTADOS.map(e => e.value));
 
 /** Creates many lots in one call — importing a DXF means hundreds at a time. */
 export async function POST(

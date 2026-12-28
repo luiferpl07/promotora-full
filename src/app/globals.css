@@ -1,9 +1,20 @@
 @import "tailwindcss";
 
+/* The lot map puts its card at the side on wide screens and on a phone turned
+   sideways; `short` is only that phone, which has little height to spare. */
+@custom-variant side {
+  @media (min-width: 48rem), (orientation: landscape) and (max-height: 500px) {
+    @slot;
+  }
+}
+@custom-variant short (@media (orientation: landscape) and (max-height: 500px));
+
 @theme inline {
   --color-pf-bg: #F7F4ED;
   --color-pf-dark: #16203A;
   --color-pf-gold: #C8A23C;
+  /* The same gold, dark enough to read as text on the cream surfaces. */
+  --color-pf-gold-ink: #7D601A;
   --color-pf-blue: #1F4E9C;
   --color-pf-navy: #1A2440;
   --color-pf-navy-dark: #202B4C;
@@ -178,3 +189,81 @@ html.lenis, html.lenis body {
   }
 }
 
+/* Keyboard focus, in the brand gold, on anything that has no ring of its own. */
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-pf-gold);
+  outline-offset: 3px;
+}
+/* Past the hero the badge needs a free gutter; without one it covers the text. */
+@media (max-width: 1799px) {
+  [data-scroll-badge][data-past-hero] {
+    visibility: hidden;
+  }
+}
+/* The project map takes the left edge while it is on screen, and the whole
+   window (above the fixed header) when it is opened full screen. */
+[data-map-in-view] [data-scroll-badge] {
+  visibility: hidden;
+}
+
+[data-map-full] {
+  overflow: hidden;
+}
+
+[data-map-full] main {
+  z-index: 100;
+}
+
+/* Text that fills with ink as the page scrolls (InkText sets --ink, 0 to 1). */
+.pf-ink[data-ink] {
+  --ink: 0;
+  color: color-mix(in srgb, var(--color-pf-navy) 16%, transparent);
+  background: linear-gradient(90deg, var(--color-pf-navy) calc(100% - 0.8em), transparent) no-repeat 0 0 / calc(var(--ink) * (100% + 0.8em)) 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* Lot map: what appears once the camera lands. */
+@keyframes map-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.86); }
+}
+@keyframes map-fade {
+  from { opacity: 0; }
+}
+/* Each lot lights up in its color, then settles so the ground shows again. */
+@keyframes map-wash {
+  from { fill-opacity: 0; }
+  45% { fill-opacity: 0.72; }
+}
+@keyframes map-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes map-card {
+  from { opacity: 0; transform: translateY(32px); }
+}
+@keyframes map-grow {
+  from { opacity: 0.4; transform: scale(0.965); }
+}
+.map-pop { animation: map-pop 0.45s cubic-bezier(0.25, 1, 0.5, 1) backwards; }
+.map-fade { animation: map-fade 0.5s cubic-bezier(0.25, 1, 0.5, 1) backwards; }
+.map-wash { animation: map-wash 1.1s cubic-bezier(0.33, 0, 0.2, 1) backwards; }
+.map-draw { stroke-dasharray: 1; animation: map-draw 1s cubic-bezier(0.33, 0, 0.2, 1) backwards; }
+.map-card { animation: map-card 0.5s cubic-bezier(0.25, 1, 0.5, 1) backwards; }
+.map-grow { animation: map-grow 0.5s cubic-bezier(0.25, 1, 0.5, 1) backwards; }
+@media (min-width: 768px), (orientation: landscape) and (max-height: 500px) {
+  @keyframes map-card {
+    from { opacity: 0; transform: translateX(-28px); }
+  }
+}
+/* The phone that shows how to turn yours. */
+@keyframes map-turn {
+  0%, 18% { transform: rotate(0deg); }
+  46%, 82% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
+.map-turn { transform-origin: 50% 50%; animation: map-turn 3.4s cubic-bezier(0.75, 0, 0.25, 1) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .map-turn { animation: none; transform: rotate(-90deg); }
+  .map-pop, .map-fade, .map-wash, .map-draw, .map-card, .map-grow { animation: none; }
+}

@@ -113,7 +113,7 @@ function playReveal(el: HTMLElement, kind: RevealKind, delay: number) {
           duration: 1.6,
           delay,
           ease: EASE.out,
-          clearProps: inner.matches("[data-zoom]") ? undefined : "transform",
+          ...(inner.matches("[data-zoom]") ? {} : { clearProps: "transform" }),
         });
       return gsap.to(el, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.3, delay, ease: EASE.inOut });
     }

@@ -5,6 +5,8 @@ import Footer from "@/components/Footer";
 import ScrollBadge from "@/components/ScrollBadge";
 import { useRef, useState, useMemo } from "react";
 import { usePageMotion } from "@/hooks/usePageMotion";
+import PageHero from "@/components/PageHero";
+import { body, lugar, textLink } from "@/lib/ui";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -17,27 +19,20 @@ export interface Project {
   images: { url: string; tipo: string; alt: string | null }[];
 }
 
-// The location field holds a full descriptive sentence ("Sincelejo, Sucre.
-// Acceso pavimentado..."); only the part before the first period is an
-// actual place name, so that's what the filter groups and displays by.
-function ciudadFromUbicacion(texto: string): string {
-  return texto.split(".")[0].trim();
-}
-
 export default function ProyectosGallery({ proyectos }: { proyectos: Project[] }) {
   const container = useRef<HTMLDivElement>(null);
   const [ubicacion, setUbicacion] = useState<string>("todas");
 
   const ubicaciones = useMemo(() => {
     const set = new Set(
-      proyectos.map(p => p.ubicacionTexto).filter((u): u is string => !!u).map(ciudadFromUbicacion)
+      proyectos.map(p => p.ubicacionTexto).filter((u): u is string => !!u).map(lugar)
     );
     return Array.from(set);
   }, [proyectos]);
 
   const visibles = ubicacion === "todas"
     ? proyectos
-    : proyectos.filter(p => p.ubicacionTexto && ciudadFromUbicacion(p.ubicacionTexto) === ubicacion);
+    : proyectos.filter(p => p.ubicacionTexto && lugar(p.ubicacionTexto) === ubicacion);
 
   usePageMotion(container, [visibles.length, ubicacion]);
 
@@ -49,96 +44,57 @@ export default function ProyectosGallery({ proyectos }: { proyectos: Project[] }
       <ScrollBadge />
       <main className="overflow-x-hidden font-sans relative z-10 text-[var(--color-pf-bg)]">
 
-        {/* Dark Hero Section */}
-        <section className="relative min-h-screen flex flex-col items-center justify-center pt-32 pb-24 px-8 overflow-hidden">
-          <div className="absolute inset-0 z-0">
-             <Image src="/assets/real/Escena-4.png" alt="Fondo Portafolio" fill className="object-cover opacity-90 scale-105" priority />
-             <div className="absolute inset-0 bg-[var(--color-pf-navy)]/40 mix-blend-multiply"></div>
-             <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-black/80"></div>
-          </div>
+        <PageHero image="/assets/real/Escena-4.png" title="Nuestros" accent="proyectos" script="Portafolio de inversión" />
 
-          <div className="relative z-10 text-center w-full max-w-[1400px] mx-auto">
-            <div className="overflow-hidden mb-6 flex justify-center">
-              <span className="hero-title-line font-mono text-[11px] tracking-[0.4em] uppercase text-[var(--color-pf-gold)]">Colección Exclusiva</span>
-            </div>
-            <h1 className="font-serif text-[clamp(50px,10vw,150px)] uppercase tracking-tighter leading-[0.85] font-normal scale-y-110 text-white drop-shadow-2xl">
-              <div className="overflow-hidden"><div className="hero-title-line">NUESTROS</div></div>
-              <div className="overflow-hidden"><div className="hero-title-line text-[var(--color-pf-gold)]">PROYECTOS</div></div>
-            </h1>
-            <div className="mt-[-4vh] md:mt-[-8vh] relative z-20">
-              <span className="hero-script font-script text-[clamp(60px,8vw,140px)] text-white/90 capitalize drop-shadow-2xl inline-block -rotate-2">
-                Portafolio de Inversión
-              </span>
-            </div>
-          </div>
-        </section>
-
-        {/* Gallery Section */}
-        <section data-arch-edge="14" className="bg-[var(--color-pf-bg)] text-[var(--color-pf-dark)] -mt-[14vh] py-[clamp(100px,15vw,220px)] relative z-20">
-          <div className="max-w-[1500px] mx-auto px-[5%]">
-
-            {/* Filtro por ubicación */}
+        <section data-arch-edge="14" className="relative z-20 -mt-[14vh] bg-[var(--color-pf-bg)] px-6 pb-[clamp(88px,11vw,168px)] pt-[calc(14vh+3rem)] text-[var(--color-pf-dark)] md:px-12">
+          <div className="mx-auto max-w-[1400px]">
             {ubicaciones.length > 1 && (
-              <div className="flex flex-wrap items-center gap-3 mb-[80px] md:mb-[120px]">
-                <span className="text-[11px] uppercase tracking-[0.2em] text-[var(--color-pf-dark)]/40 font-mono mr-2">Ubicación</span>
-                <button
-                  onClick={() => setUbicacion("todas")}
-                  className={`px-5 py-2.5 rounded-full text-[11px] uppercase tracking-[0.15em] font-semibold transition-colors border ${ubicacion === "todas" ? "bg-[var(--color-pf-navy)] text-white border-[var(--color-pf-navy)]" : "border-black/15 text-[var(--color-pf-dark)]/70 hover:border-[var(--color-pf-navy)]"}`}
-                >
-                  Todas
-                </button>
-                {ubicaciones.map(u => (
+              <div role="group" aria-label="Filtrar por ubicación" className="mb-14 flex flex-wrap items-center gap-2">
+                {["todas", ...ubicaciones].map(u => (
                   <button
                     key={u}
+                    type="button"
+                    aria-pressed={ubicacion === u}
                     onClick={() => setUbicacion(u)}
-                    className={`px-5 py-2.5 rounded-full text-[11px] uppercase tracking-[0.15em] font-semibold transition-colors border ${ubicacion === u ? "bg-[var(--color-pf-navy)] text-white border-[var(--color-pf-navy)]" : "border-black/15 text-[var(--color-pf-dark)]/70 hover:border-[var(--color-pf-navy)]"}`}
+                    className={`h-11 rounded-full border px-5 text-[15px] font-medium transition-colors ${ubicacion === u ? "border-[var(--color-pf-navy)] bg-[var(--color-pf-navy)] text-white" : "border-[var(--color-pf-navy)]/25 text-[var(--color-pf-navy)] hover:border-[var(--color-pf-navy)]"}`}
                   >
-                    {u}
+                    {u === "todas" ? "Todos" : u}
                   </button>
                 ))}
               </div>
             )}
 
-            <div className="grid gap-[150px] md:gap-[250px] relative">
+            <div className="grid gap-[clamp(72px,9vw,140px)]">
               {visibles.map((p, i) => {
-                const align = i === 0 ? "center" : i % 2 !== 0 ? "left" : "right";
                 const heroImg = getHeroImg(p);
-                const num = String(i + 1).padStart(2, "0");
+                // The first project opens wide; the rest alternate photo and text.
+                const lead = i === 0;
                 return (
-                  <div key={p.id} className={`relative group ${align === "center" ? "w-full max-w-[1200px] mx-auto" : align === "left" ? "w-full md:w-[60%] mr-auto" : "w-full md:w-[60%] ml-auto md:-mt-[200px] z-10"}`}>
-                    <Link href={`/proyectos/${p.slug}`} className="block relative">
-                      <div data-reveal className="flex items-center gap-6 mb-8">
-                        <span className="font-mono text-[14px] tracking-[0.2em] text-[var(--color-pf-gold)]">{num}</span>
-                        <div className="h-[1px] bg-black/10 flex-grow"></div>
+                  <Link key={p.id} href={`/proyectos/${p.slug}`} className="group grid items-center gap-8 md:grid-cols-12 md:gap-14">
+                    <div data-parallax className={`relative w-full overflow-hidden rounded-sm bg-[var(--color-pf-beige)] ${lead ? "aspect-[4/3] md:col-span-12 md:aspect-[21/10]" : `aspect-[4/3] md:col-span-7 ${i % 2 === 0 ? "md:order-2" : ""}`}`}>
+                      <div data-zoom className="absolute inset-[-10%] h-[120%] w-[120%]">
+                        {heroImg && <Image src={heroImg} alt="" fill sizes={lead ? "120vw" : "(min-width: 768px) 70vw, 120vw"} className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />}
                       </div>
-                      <div data-parallax className="overflow-hidden relative w-full aspect-[4/3] md:aspect-[16/10] bg-gray-200">
-                        <div data-zoom className="absolute inset-[-10%] w-[120%] h-[120%]">
-                          {heroImg && <Image src={heroImg} alt={p.nombre} fill className="object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-105 group-hover:brightness-90" />}
-                        </div>
-                        <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700 flex items-center justify-center">
-                          <div className="w-32 h-32 rounded-full border border-white/50 backdrop-blur-md bg-white/10 text-white flex items-center justify-center transform scale-50 opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-all duration-700 delay-100 font-mono text-[10px] tracking-widest uppercase">Ver Más</div>
-                        </div>
+                    </div>
+                    <div className={lead ? "grid gap-x-14 gap-y-4 md:col-span-12 md:grid-cols-12" : "md:col-span-5"}>
+                      <div className={lead ? "md:col-span-7" : ""}>
+                        <h2 data-reveal className="font-serif text-[clamp(38px,4.8vw,72px)] leading-[1.02] tracking-[-0.02em] text-balance text-[var(--color-pf-navy)] transition-colors group-hover:text-[var(--color-pf-gold-ink)]">{p.nombre}</h2>
+                        {p.ubicacionTexto && <p data-reveal className="mt-3 text-[16px] font-medium text-[var(--color-pf-gold-ink)]">{lugar(p.ubicacionTexto)}</p>}
                       </div>
-                      <div className={`mt-10 md:mt-16 grid grid-cols-1 md:grid-cols-12 gap-8 items-start ${align === "right" ? "md:pl-12" : ""}`}>
-                        <div className="md:col-span-7">
-                          <h2 data-reveal className="font-serif font-light text-[clamp(40px,5vw,70px)] leading-[1] tracking-[-0.02em] group-hover:text-[var(--color-pf-gold)] transition-colors duration-500">{p.nombre}</h2>
-                          {p.ubicacionTexto && (
-                            <p data-reveal className="text-[11px] uppercase tracking-[0.15em] text-[var(--color-pf-gold)] mt-3 font-mono">{p.ubicacionTexto}</p>
-                          )}
-                          <p data-reveal className="text-[14px] md:text-[16px] leading-[1.8] text-[var(--color-pf-dark)]/70 mt-6 max-w-[45ch] font-light">{p.descripcion}</p>
-                        </div>
-                        <div data-reveal className="md:col-span-5 flex gap-12 mt-4 md:mt-0 pt-6 md:pt-0 border-t md:border-t-0 border-black/10">
-                          {p.lotes && <div><div className="font-serif text-[32px] md:text-[40px] font-light leading-none">{p.lotes}</div><div className="text-[10px] tracking-[0.2em] uppercase text-[var(--color-pf-gold)] mt-3 font-mono">Lotes</div></div>}
-                          {p.areaDesde && <div><div className="font-serif text-[32px] md:text-[40px] font-light leading-none">{p.areaDesde} m²</div><div className="text-[10px] tracking-[0.2em] uppercase text-[var(--color-pf-gold)] mt-3 font-mono">Desde</div></div>}
-                        </div>
+                      <div className={lead ? "md:col-span-5" : "mt-6"}>
+                        <p data-reveal className={`${body} max-w-[48ch]`}>{p.descripcion}</p>
+                        {p.lotes && (
+                          <p data-reveal className="mt-4 text-[16px] font-medium tabular-nums text-[var(--color-pf-navy)]">
+                            {p.lotes} lotes{p.areaDesde ? ` desde ${p.areaDesde} m²` : ""}
+                          </p>
+                        )}
+                        <span data-reveal="fade" className={`mt-6 inline-block text-[16px] ${textLink}`}>Ver el proyecto</span>
                       </div>
-                    </Link>
-                  </div>
+                    </div>
+                  </Link>
                 );
               })}
-              {visibles.length === 0 && (
-                <div className="text-center py-20 text-[var(--color-pf-dark)]/50">No hay proyectos en esta ubicación.</div>
-              )}
+              {visibles.length === 0 && <p className={`${body} py-16`}>No hay proyectos en esta ubicación.</p>}
             </div>
           </div>
         </section>

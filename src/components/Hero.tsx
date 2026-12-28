@@ -185,32 +185,26 @@ export default function Hero() {
         {/* ── Bottom bar: tagline + day/night toggle ─────────────────── */}
         <div data-hero-bar className="pointer-events-auto w-full px-8 md:px-16 pb-8 md:pb-12">
           <div data-hero-fade-in className="flex flex-col md:flex-row justify-between items-center md:items-end gap-6 md:gap-0">
-            <div className="hidden md:flex flex-col gap-1 w-1/3">
-              <span className="font-serif uppercase tracking-[0.35em] text-white/75 text-[11px] leading-relaxed">
-                CONSTRUYE TU
-              </span>
-              <span className="font-serif uppercase tracking-[0.35em] text-white/75 text-[11px]">PATRIMONIO</span>
-            </div>
+            <p className="hidden md:block w-1/3 font-serif text-[20px] text-white">Construye tu patrimonio</p>
 
-            <div className="flex items-center gap-5 w-full md:w-auto justify-center" role="group" aria-label="Ambiente de la imagen">
+            <div className="flex items-center gap-3 w-full md:w-auto justify-center" role="group" aria-label="Ambiente de la imagen">
               <button
                 onClick={() => setIsDay(true)}
                 aria-pressed={isDay}
-                className={`font-mono text-[9px] tracking-[0.35em] uppercase transition-colors duration-500 pb-1 border-b ${
-                  isDay ? "text-white border-white" : "text-white/55 border-transparent hover:text-white/80"
+                className={`text-[15px] font-medium transition-colors duration-200 px-2 py-2 border-b ${
+                  isDay ? "text-white border-white" : "text-white/75 border-transparent hover:text-white"
                 }`}
               >
-                DÍA
+                Día
               </button>
-              <span className="text-white/25 font-light text-xs" aria-hidden="true">—</span>
               <button
                 onClick={() => setIsDay(false)}
                 aria-pressed={!isDay}
-                className={`font-mono text-[9px] tracking-[0.35em] uppercase transition-colors duration-500 pb-1 border-b ${
-                  !isDay ? "text-white border-white" : "text-white/55 border-transparent hover:text-white/80"
+                className={`text-[15px] font-medium transition-colors duration-200 px-2 py-2 border-b ${
+                  !isDay ? "text-white border-white" : "text-white/75 border-transparent hover:text-white"
                 }`}
               >
-                NOCHE
+                Noche
               </button>
             </div>
 
@@ -226,7 +220,6 @@ export default function Hero() {
         aria-hidden="true"
       >
         <div data-hero-fade-in className="flex flex-col items-center gap-2">
-          <span className="font-mono text-[8px] tracking-[0.5em] uppercase text-white/60">SCROLL</span>
           <div className="relative w-px h-12 overflow-hidden">
             <div className="pf-hero-scroll-line absolute top-0 left-0 w-full h-[200%] bg-gradient-to-b from-transparent via-white/70 to-transparent" />
           </div>

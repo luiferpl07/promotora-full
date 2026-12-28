@@ -5,7 +5,8 @@ import Footer from "@/components/Footer";
 import ScrollBadge from "@/components/ScrollBadge";
 import { useRef, useState, useEffect } from "react";
 import { usePageMotion } from "@/hooks/usePageMotion";
-import Image from "next/image";
+import PageHero from "@/components/PageHero";
+import { body, btnNavy, h2 } from "@/lib/ui";
 import Link from "next/link";
 
 
@@ -32,65 +33,32 @@ export default function ComoComprar() {
       <ScrollBadge />
       <main className="overflow-x-hidden font-sans relative z-10 text-[var(--color-pf-bg)]">
 
-        <section className="relative min-h-screen flex flex-col items-center justify-center pt-32 pb-24 px-8 overflow-hidden bg-[var(--color-pf-navy)]">
-          <div data-parallax className="absolute inset-0 z-0">
-             <div data-zoom className="absolute inset-[-10%] w-[120%] h-[120%]">
-               <Image src="/assets/real/Escena-4.png" alt="Fondo Cómo Comprar" fill className="object-cover opacity-60 mix-blend-luminosity grayscale-[50%]" priority />
-             </div>
-             <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-pf-navy)]/80 via-black/50 to-black/80"></div>
-          </div>
-          <div className="relative z-10 text-center w-full max-w-[1400px] mx-auto mt-auto pb-[10vh]">
-            <div className="overflow-hidden mb-6 flex justify-center">
-              <span className="hero-title-line font-mono text-[11px] tracking-[0.4em] uppercase text-[var(--color-pf-gold)]">Guía de Compra</span>
-            </div>
-            <h1 className="font-serif text-[clamp(40px,8vw,120px)] uppercase tracking-tighter leading-[0.85] font-normal scale-y-110 text-white drop-shadow-2xl">
-              <div className="overflow-hidden"><div className="hero-title-line">CÓMO</div></div>
-              <div className="overflow-hidden"><div className="hero-title-line text-[var(--color-pf-gold)]">COMPRAR</div></div>
-            </h1>
-            <div className="mt-[-2vh] md:mt-[-4vh] relative z-20">
-              <span className="hero-script font-script text-[clamp(50px,7vw,120px)] text-white/90 capitalize drop-shadow-2xl inline-block -rotate-3">Tu inversión segura</span>
-            </div>
-          </div>
-        </section>
+        <PageHero image="/assets/real/Escena-4.png" title="Cómo" accent="comprar" script="Tu inversión segura" />
 
-        <section data-arch-edge="14" className="bg-[var(--color-pf-bg)] text-[var(--color-pf-dark)] -mt-[14vh] py-[clamp(100px,15vw,220px)] px-6 md:px-12 relative z-20">
-          <div className="max-w-[1400px] mx-auto">
-            <div className="overflow-hidden mb-24">
-              <div data-reveal className="flex items-baseline gap-[16px] text-[10px] tracking-[0.34em] uppercase text-[var(--color-pf-navy)]/50 mb-[26px]">
-                <span className="text-[var(--color-pf-gold)]">Proceso</span>
-                <span>Cuatro pasos simples</span>
+        <section data-arch-edge="14" className="relative z-20 -mt-[14vh] bg-[var(--color-pf-bg)] px-6 pb-[clamp(88px,11vw,168px)] pt-[calc(14vh+4rem)] text-[var(--color-pf-dark)] md:px-12">
+          <div className="mx-auto grid max-w-[1200px] gap-14 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:sticky lg:top-32 lg:col-span-5 lg:self-start">
+              <h2 data-reveal className={h2}>De elegir el lote a firmar la escritura</h2>
+              <p data-reveal className={`${body} mt-6 max-w-[42ch]`}>Son cuatro pasos y un asesor te acompaña en todos.</p>
+              <div data-reveal="fade" className="mt-10 max-lg:hidden">
+                <Link href="/contacto" className={btnNavy}>Agendar visita</Link>
               </div>
-              <h2 data-reveal className="font-serif font-light text-[clamp(36px,5vw,70px)] leading-[1] tracking-[-0.02em] text-[var(--color-pf-navy)]">
-                Tu camino hacia el lote<br />de tus sueños
-              </h2>
             </div>
-            
-            <div className="relative">
-              {/* Línea vertical */}
-              <div className="absolute left-0 md:left-[5%] top-0 bottom-0 w-[1px] bg-[var(--color-pf-navy)]/10 hidden md:block"></div>
-              
-              <div className="space-y-32 md:space-y-24">
-                {steps.map((step, i) => (
-                  <div key={step.id} className={`relative grid grid-cols-1 md:grid-cols-12 gap-8 items-start ${i % 2 !== 0 ? "md:text-right" : ""}`}>
-                    <div className="md:col-span-2 flex items-center gap-6">
-                      <div className="hidden md:block w-4 h-4 rounded-full border-2 border-[var(--color-pf-gold)] bg-white absolute left-[5%] top-0 -translate-x-[7px]"></div>
-                      <div data-reveal className="font-serif font-light text-[clamp(80px,10vw,130px)] leading-none text-[var(--color-pf-navy)]/10 md:ml-16">{step.numero}</div>
-                    </div>
-                    <div className="md:col-span-8">
-                      <h3 data-reveal className="font-serif font-light text-[clamp(36px,4vw,60px)] leading-[1.1] text-[var(--color-pf-navy)] mb-8">{step.titulo}</h3>
-                      <div data-reveal className="w-8 h-[1px] bg-[var(--color-pf-gold)] mb-8"></div>
-                      <p data-reveal className="text-[16px] md:text-[18px] leading-[1.8] text-[var(--color-pf-dark)]/70 font-light max-w-[50ch]">{step.texto}</p>
-                    </div>
+
+            <ol className="lg:col-span-7">
+              {steps.map(step => (
+                <li key={step.id} data-reveal="fade" className="grid grid-cols-[56px_1fr] gap-x-4 border-t border-[var(--color-pf-navy)]/20 py-10 md:grid-cols-[112px_1fr] md:gap-x-8 md:py-12">
+                  <span aria-hidden="true" className="font-serif text-[48px] leading-[0.9] text-[var(--color-pf-gold)] lining-nums md:text-[88px]">{Number(step.numero) || step.numero}</span>
+                  <div>
+                    <h3 className="mb-3 font-serif text-[clamp(28px,3vw,42px)] leading-[1.1] tracking-[-0.01em] text-[var(--color-pf-navy)]">{step.titulo}</h3>
+                    <p className={`${body} max-w-[52ch]`}>{step.texto}</p>
                   </div>
-                ))}
-              </div>
-            </div>
-            
-            <div data-reveal className="mt-40 text-center">
-              <Link href="/contacto" className="inline-flex items-center gap-4 px-12 py-6 rounded-full bg-[var(--color-pf-navy)] !text-white hover:bg-[var(--color-pf-gold)] hover:!text-[var(--color-pf-navy)] transition-colors duration-500 text-[11px] uppercase tracking-[0.3em] font-semibold">
-                Agendar mi Visita
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
-              </Link>
+                </li>
+              ))}
+            </ol>
+
+            <div data-reveal="fade" className="lg:hidden">
+              <Link href="/contacto" className={btnNavy}>Agendar visita</Link>
             </div>
           </div>
         </section>

@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useLenis } from "lenis/react";
 import { EASE } from "@/lib/motion";
 import { usePageMotion } from "@/hooks/usePageMotion";
+import { btnGold, btnLine, lugar, textLink } from "@/lib/ui";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -56,7 +57,7 @@ const razones = [
   },
   {
     titulo: "Facilidades de pago",
-    texto: "Planes flexibles que se adaptan a su presupuesto, para que invertir en su lote soñado sea posible hoy.",
+    texto: "Cuotas flexibles y sin intereses que se adaptan a tu presupuesto.",
   },
 ];
 
@@ -380,17 +381,16 @@ export default function Home() {
           >
             <h2
               data-dome-item
-              className="font-serif text-[clamp(30px,5.2vw,72px)] uppercase tracking-[0.14em] text-center max-w-[1000px] leading-[1.15] font-light text-balance"
+              className="font-serif text-[clamp(36px,5.2vw,76px)] tracking-[-0.02em] text-center max-w-[1000px] leading-[1.08] text-balance"
             >
               ¿Por qué elegirnos?
             </h2>
             <span data-dome-item className="block w-12 h-px bg-[var(--color-pf-gold)] my-8" aria-hidden="true" />
             <p
               data-dome-item
-              className="text-center max-w-[56ch] text-base md:text-lg text-[var(--color-pf-navy)]/75 font-light leading-relaxed text-pretty"
+              className="text-center max-w-[56ch] text-base md:text-lg text-[var(--color-pf-navy)]/85 leading-relaxed text-pretty"
             >
-              Estamos comprometidos a brindar un servicio excepcional y ayudarlo a encontrar la propiedad perfecta. Estas son
-              algunas razones para elegirnos:
+              Te acompañamos desde que eliges el lote hasta que firmas la escritura.
             </p>
           </div>
 
@@ -412,15 +412,15 @@ export default function Home() {
         </section>
 
         {/* ── The three reasons, continuing on the dome's beige ───────────── */}
-        <section data-theme="light" className="bg-[var(--color-pf-beige)] text-[var(--color-pf-navy)] px-6 pt-8 pb-[clamp(96px,14vw,180px)]">
+        <section data-theme="light" className="relative z-10 -mt-0.5 bg-[var(--color-pf-beige)] text-[var(--color-pf-navy)] px-6 pt-8 pb-[clamp(96px,14vw,180px)]">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-16 max-w-[1200px] mx-auto">
             {razones.map((r) => (
-              <div key={r.titulo} className="text-center pt-8 relative">
-                <span data-reveal="line" className="absolute top-0 left-0 right-0 h-px bg-[var(--color-pf-navy)]/15" aria-hidden="true" />
-                <h3 data-reveal className="font-serif text-2xl uppercase tracking-widest mb-4 text-balance">
+              <div key={r.titulo} className="pt-8 relative">
+                <span data-reveal="line" className="absolute top-0 left-0 right-0 h-px bg-[var(--color-pf-navy)]/25" aria-hidden="true" />
+                <h3 data-reveal className="font-serif text-[28px] leading-[1.15] mb-4 text-balance">
                   {r.titulo}
                 </h3>
-                <p data-reveal className="text-sm text-[var(--color-pf-navy)]/75 leading-relaxed font-light max-w-[38ch] mx-auto">
+                <p data-reveal className="text-[16px] text-[var(--color-pf-navy)]/85 leading-[1.7] max-w-[38ch] text-pretty">
                   {r.texto}
                 </p>
               </div>
@@ -478,10 +478,9 @@ export default function Home() {
 
               <p
                 data-sky-copy
-                className="mt-10 md:mt-14 max-w-[340px] md:max-w-[450px] text-center text-[var(--color-pf-navy)]/80 text-[10px] md:text-[11px] uppercase tracking-[0.2em] md:tracking-[0.25em] leading-relaxed font-mono px-4 md:px-0"
+                className="mt-10 md:mt-14 max-w-[44ch] text-center text-[var(--color-pf-navy)] text-[17px] md:text-[19px] leading-[1.6] text-balance"
               >
-                Inspirado en la naturaleza y diseñado para tu bienestar. Lotes campestres exclusivos que combinan privacidad y
-                conexión total con el entorno.
+                Lotes campestres rodeados de naturaleza, con privacidad y espacio para construir a tu gusto.
               </p>
             </div>
           </div>
@@ -494,20 +493,12 @@ export default function Home() {
           className="bg-[var(--color-pf-bg)] text-[var(--color-pf-navy)] overflow-hidden h-screen"
         >
           <div className="flex flex-row h-full" style={{ width: `${Math.max(1, proyectos.length) * 100}vw` }} ref={horizontalTrackRef}>
-            {proyectos.map((p, i) => {
-              const num = String(i + 1).padStart(2, "0");
+            {proyectos.map((p) => {
               return (
                 <div
                   key={p.id}
                   className="w-[100vw] h-full flex flex-col md:flex-row items-center justify-center px-6 md:px-20 gap-10 md:gap-24 relative overflow-hidden"
                 >
-                  <div
-                    data-slide-num
-                    aria-hidden="true"
-                    className="absolute inset-0 text-[var(--color-pf-navy)]/[0.035] pointer-events-none font-serif text-[30vw] font-bold text-center leading-[100vh] whitespace-nowrap"
-                  >
-                    {num}
-                  </div>
                   <div
                     data-slide-media
                     className="w-full md:w-1/2 h-[50vh] md:h-[70vh] overflow-hidden relative order-2 md:order-1 rounded-sm shadow-[0_30px_60px_-30px_rgba(22,32,58,0.45)]"
@@ -519,21 +510,21 @@ export default function Home() {
                     />
                   </div>
                   <div className="w-full md:w-1/2 order-1 md:order-2 text-center md:text-left z-10">
-                    <div data-slide-copy className="font-mono text-[12px] tracking-[0.24em] uppercase mb-6 text-[#8A6B1F]">
-                      {p.ubicacionTexto || "Ubicación premium"}
-                    </div>
-                    <h3 data-slide-copy className="font-serif text-[clamp(32px,4vw,70px)] leading-[1] uppercase tracking-tight mb-8 font-light text-balance">
+                    <h3 data-slide-copy className="font-serif text-[clamp(32px,4vw,70px)] leading-[1.05] tracking-[-0.02em] mb-4 text-balance">
                       {p.nombre}
                     </h3>
-                    <p data-slide-copy className="text-base md:text-xl text-[var(--color-pf-navy)]/75 mb-12 max-w-[460px] mx-auto md:mx-0 leading-relaxed font-light">
+                    {p.ubicacionTexto && (
+                      <p data-slide-copy className="mb-6 text-[16px] font-medium text-[var(--color-pf-gold-ink)]">{lugar(p.ubicacionTexto)}</p>
+                    )}
+                    <p data-slide-copy className="text-base md:text-lg text-[var(--color-pf-navy)]/85 mb-8 md:mb-10 max-w-[460px] mx-auto md:mx-0 leading-[1.7] text-pretty">
                       {p.descripcion}
                     </p>
                     <div data-slide-copy>
                       <Link
                         href={`/proyectos/${p.slug}`}
-                        className="inline-block border border-[var(--color-pf-navy)] rounded-full px-10 py-4 text-[11px] tracking-[0.2em] uppercase hover:bg-[var(--color-pf-navy)] hover:!text-[var(--color-pf-bg)] transition-colors duration-500"
+                        className={btnLine}
                       >
-                        Ver detalles
+                        Ver el proyecto
                       </Link>
                     </div>
                   </div>
@@ -550,23 +541,19 @@ export default function Home() {
           className="relative z-20 -mt-[22vh] bg-[var(--color-pf-navy)] text-[var(--color-pf-bg)] pt-[calc(22vh+8rem)] pb-[calc(22vh+5rem)] px-6"
         >
           <div className="max-w-[1400px] mx-auto">
-            <h2 className="font-serif text-[clamp(30px,5vw,60px)] uppercase tracking-tight leading-[1] font-light text-center mb-24">
+            <h2 className="font-serif text-[clamp(34px,5vw,64px)] tracking-[-0.02em] leading-[1.05] text-center mb-20">
               <span data-reveal="text" className="inline-block">Opiniones de nuestros</span>{" "}
               <span data-reveal="script" className="inline-block font-script normal-case text-[var(--color-pf-gold)] text-[clamp(60px,9vw,120px)] px-[0.15em]">
                 clientes
               </span>
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
-              {testimonios.map((t) => (
-                <figure key={t.author} data-reveal="fade" className="border border-white/10 p-10 rounded-sm">
-                  <div className="text-[var(--color-pf-gold)] text-6xl font-serif mb-2 leading-[0]" aria-hidden="true">
-                    &ldquo;
-                  </div>
-                  <blockquote className="font-light text-lg text-white/85 leading-relaxed mb-8 italic">{t.text}</blockquote>
-                  <figcaption className="font-mono text-xs tracking-widest uppercase text-white/60 flex items-center gap-4">
-                    <span className="w-8 h-px bg-white/50" aria-hidden="true" />
-                    {t.author}
-                  </figcaption>
+            <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-x-16 gap-y-14 md:grid-cols-2">
+              {testimonios.map((t, i) => (
+                <figure key={t.author} data-reveal="fade" className={i === 0 ? "text-center md:col-span-2 md:mb-6" : "border-t border-white/20 pt-8"}>
+                  <blockquote className={`text-pretty text-white ${i === 0 ? "mx-auto max-w-[24ch] text-balance font-serif text-[clamp(28px,3.6vw,48px)] leading-[1.25]" : "text-[18px] leading-[1.65]"}`}>
+                    “{t.text.replace(/\.$/, "")}”
+                  </blockquote>
+                  <figcaption className="mt-5 text-[15px] font-medium text-[var(--color-pf-gold)]">{t.author}</figcaption>
                 </figure>
               ))}
             </div>
@@ -581,42 +568,40 @@ export default function Home() {
         >
           <div className="max-w-[1200px] mx-auto">
             <div className="flex justify-between items-end mb-16 pb-8 relative">
-              <h2 data-reveal className="font-serif text-[clamp(40px,6vw,70px)] uppercase tracking-tight leading-[1] font-light">
+              <h2 data-reveal className="font-serif text-[clamp(40px,6vw,72px)] tracking-[-0.02em] leading-[1.05]">
                 Novedades
               </h2>
               <Link
                 href="/novedades"
                 data-reveal="fade"
-                className="font-mono text-[10px] tracking-widest uppercase hover:!text-[#8A6B1F] transition-colors"
+                className={`text-[15px] ${textLink}`}
               >
-                Ver todas ↗
+                Ver todas
               </Link>
               <span data-reveal="line" className="absolute bottom-0 left-0 right-0 h-px bg-[rgba(22,32,58,.12)]" aria-hidden="true" />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-16">
-              {novedades.map((n) => {
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-14">
+              {novedades.map((n, i) => {
                 const date = new Date(n.fecha).toLocaleDateString("es-CO", { month: "long", day: "numeric", year: "numeric" });
                 return (
-                  <Link href={`/novedades/${n.slug}`} key={n.id} className="group">
-                    <div data-reveal="media" className="overflow-hidden mb-8 rounded-sm">
+                  // The latest one leads across both columns.
+                  <Link href={`/novedades/${n.slug}`} key={n.id} className={`group ${i === 0 ? "md:col-span-2 md:grid md:grid-cols-[1.4fr_1fr] md:items-center md:gap-16" : ""}`}>
+                    <div data-reveal="media" className="overflow-hidden mb-6 md:mb-8 rounded-sm">
                       <div
-                        className="h-[220px] bg-cover bg-center transition-transform duration-[1200ms] ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:scale-105"
+                        className={`bg-cover bg-center transition-transform duration-[1200ms] ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:scale-[1.03] ${i === 0 ? "h-[260px] md:h-[400px]" : "h-[260px]"}`}
                         style={{ backgroundImage: n.imgDestacada ? `url('${n.imgDestacada}')` : undefined }}
                       />
                     </div>
-                    <div data-reveal="fade" className="font-mono text-xs tracking-widest uppercase text-[#8A6B1F] mb-4">
-                      {date}
+                    <div>
+                      <h3 data-reveal className={`font-serif leading-[1.15] tracking-[-0.01em] mb-3 group-hover:text-[var(--color-pf-gold-ink)] transition-colors text-balance ${i === 0 ? "text-[clamp(30px,3.2vw,44px)]" : "text-[28px]"}`}>
+                        {n.titulo}
+                      </h3>
+                      <p data-reveal className="text-[16px] text-[var(--color-pf-navy)]/85 leading-[1.7] mb-4 max-w-[52ch] text-pretty">
+                        {n.resumen}
+                      </p>
+                      <time dateTime={n.fecha} data-reveal="fade" className="block text-[14px] text-[var(--color-pf-navy)]/75">{date}</time>
                     </div>
-                    <h3 data-reveal className="font-serif text-3xl uppercase leading-tight mb-6 group-hover:text-[#8A6B1F] transition-colors duration-500 text-balance">
-                      {n.titulo}
-                    </h3>
-                    <p data-reveal className="text-[var(--color-pf-navy)]/75 font-light leading-relaxed mb-6">
-                      {n.resumen}
-                    </p>
-                    <span data-reveal="fade" className="inline-block font-mono text-[10px] tracking-widest uppercase border-b border-[var(--color-pf-navy)] pb-1">
-                      Leer más
-                    </span>
                   </Link>
                 );
               })}
@@ -632,21 +617,21 @@ export default function Home() {
         >
           <div>
             <div className="max-w-[1400px] mx-auto text-center relative z-10">
-              <h2 className="font-serif text-[clamp(36px,7vw,90px)] uppercase tracking-tight leading-[1] font-light text-white">
+              <h2 className="font-serif text-[clamp(40px,7vw,96px)] tracking-[-0.02em] leading-[1] text-white">
                 <span data-reveal="text" className="block">¿Deseas reservar</span>
                 <span data-reveal="script" className="font-script text-[var(--color-pf-gold)] text-[clamp(70px,12vw,140px)] normal-case -mt-4 block px-[0.2em]">
                   tu lote?
                 </span>
               </h2>
-              <p data-reveal className="mt-12 text-sm md:text-base tracking-[0.1em] uppercase font-light text-white/75 max-w-lg mx-auto leading-relaxed">
-                Conoce los pasos que debes realizar para adquirir el lote de tus sueños.
+              <p data-reveal className="mt-10 text-[17px] text-white/90 max-w-[46ch] mx-auto leading-[1.7] text-balance">
+                Ven a conocer el proyecto. Un asesor te muestra los lotes, los precios y el plan de pago.
               </p>
               <div data-reveal="fade">
                 <Link
                   href="/contacto"
-                  className="mt-12 mx-auto w-max px-12 py-5 rounded-full bg-[var(--color-pf-gold)] !text-[var(--color-pf-navy)] text-[11px] tracking-[0.2em] uppercase font-semibold hover:bg-white transition-colors duration-500 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)] flex items-center justify-center"
+                  className={`mt-10 ${btnGold}`}
                 >
-                  Más información
+                  Agendar visita
                 </Link>
               </div>
             </div>

@@ -7,6 +7,9 @@ import { useRef, useState, useEffect } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { usePageMotion } from "@/hooks/usePageMotion";
+import PageHero from "@/components/PageHero";
+import InkText from "@/components/InkText";
+import { body, h2, textLink } from "@/lib/ui";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -61,10 +64,13 @@ export default function Nosotros() {
   ];
 
   const razones = [
-    { num: '01', kicker: 'Ubicación', titulo: config.razon1_titulo || 'Ubicación real', texto: config.razon1_texto || 'Proyectos con acceso pavimentado, cerca de los servicios de la ciudad y rodeados de paisaje abierto: la mezcla justa entre retiro y conexión.' },
-    { num: '02', kicker: 'Obra', titulo: config.razon2_titulo || 'Hecho para quedarse', texto: config.razon2_texto || 'Urbanismo, vías internas, portería y zonas verdes ejecutados por etapas, con avance de obra verificable en sitio.' },
-    { num: '03', kicker: 'Compra', titulo: config.razon3_titulo || 'Compra sin fricción', texto: config.razon3_texto || 'Reserva desde $1.000.000, cuotas flexibles sin intereses y acompañamiento jurídico hasta la escrituración.' }
+    { titulo: config.razon1_titulo || 'Ubicación real', texto: config.razon1_texto || 'Proyectos con acceso pavimentado, cerca de los servicios de la ciudad y rodeados de paisaje abierto.' },
+    { titulo: config.razon2_titulo || 'Hecho para quedarse', texto: config.razon2_texto || 'Urbanismo, vías internas, portería y zonas verdes ejecutados por etapas, con avance de obra que puedes ver en el sitio.' },
+    { titulo: config.razon3_titulo || 'Compra clara', texto: config.razon3_texto || 'Reserva desde $1.000.000, cuotas flexibles sin intereses y acompañamiento jurídico hasta la escrituración.' }
   ];
+
+  // A photo shared by several advisors is a placeholder, not a portrait.
+  const retrato = (a: Advisor) => (a.img && asesores.filter(o => o.img === a.img).length === 1 ? a.img : null);
 
   return (
     <div ref={container} className="bg-[var(--color-pf-navy)]">
@@ -72,199 +78,130 @@ export default function Nosotros() {
       <ScrollBadge />
       <main className="overflow-x-hidden font-sans relative z-10 text-[var(--color-pf-bg)]">
 
-        <section className="relative min-h-screen flex flex-col items-center justify-center pt-32 pb-24 px-8 overflow-hidden bg-[var(--color-pf-navy)]">
-          <div data-parallax className="absolute inset-0 z-0">
-             <div data-zoom className="absolute inset-[-10%] w-[120%] h-[120%]">
-               <Image src="/assets/real/WhatsApp-Image-2025-08-11-at-10.55.24-AM.jpeg" alt="Fondo Nosotros" fill className="object-cover opacity-60 mix-blend-luminosity grayscale-[50%]" priority />
-             </div>
-             <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-pf-navy)]/80 via-black/50 to-black/80"></div>
-          </div>
-          <div className="relative z-10 text-center w-full max-w-[1400px] mx-auto mt-auto pb-[10vh]">
-            <div className="overflow-hidden mb-6 flex justify-center">
-              <span className="hero-title-line font-mono text-[11px] tracking-[0.4em] uppercase text-[var(--color-pf-gold)]">Sobre Nosotros</span>
-            </div>
-            <h1 className="font-serif text-[clamp(40px,8vw,120px)] uppercase tracking-tighter leading-[0.85] font-normal scale-y-110 text-white drop-shadow-2xl">
-              <div className="overflow-hidden"><div className="hero-title-line">PROMOTORAS</div></div>
-              <div className="overflow-hidden"><div className="hero-title-line text-[var(--color-pf-gold)]">FULL</div></div>
-            </h1>
-            <div className="mt-[-2vh] md:mt-[-4vh] relative z-20">
-              <span className="hero-script font-script text-[clamp(50px,7vw,120px)] text-white/90 capitalize drop-shadow-2xl inline-block -rotate-3">Nuestra Historia</span>
-            </div>
-          </div>
+        <PageHero image="/assets/real/WhatsApp-Image-2025-08-11-at-10.55.24-AM.jpeg" title="Promotoras" accent="Full" script="Nuestra historia" />
+
+        <section data-arch-edge="14" className="relative z-20 -mt-[14vh] bg-[var(--color-pf-bg)] px-6 pt-[calc(14vh+4rem)] text-[var(--color-pf-dark)] md:px-12">
+          <InkText className="mx-auto max-w-[24ch] text-center font-serif text-[clamp(30px,4.6vw,60px)] leading-[1.2] tracking-[-0.02em] text-balance text-[var(--color-pf-navy)] md:max-w-[30ch]">
+            {config.empresa_descripcion || "Desarrollamos proyectos campestres pensados para el retiro y la inversión, combinando urbanismo de alta calidad con la tranquilidad del entorno natural."}
+          </InkText>
         </section>
 
-        <section data-arch-edge="14" className="bg-[var(--color-pf-bg)] text-[var(--color-pf-dark)] -mt-[14vh] pt-[calc(14vh+4rem)] pb-24 px-6 md:px-12 text-center border-b border-black/10 relative z-20">
-           <div className="max-w-[1000px] mx-auto">
-              <h2 data-reveal className="font-serif font-light text-[clamp(30px,4.5vw,54px)] leading-[1.2] tracking-[-0.02em] text-[var(--color-pf-navy)]">
-                {config.empresa_descripcion || "Desarrollamos proyectos campestres pensados para el retiro y la inversión, combinando urbanismo de alta calidad con la tranquilidad del entorno natural."}
-              </h2>
-           </div>
-        </section>
-
-        {/* Misión y Visión */}
-        <section className="bg-[var(--color-pf-bg)] text-[var(--color-pf-dark)] py-[clamp(80px,12vw,160px)] px-6 md:px-12 relative z-20 border-t border-black/10">
-          <div className="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-20">
+        {/* Misión y visión */}
+        <section className="relative z-20 bg-[var(--color-pf-bg)] px-6 py-[clamp(88px,11vw,168px)] text-[var(--color-pf-dark)] md:px-12">
+          <div className="mx-auto grid max-w-[1200px] gap-16 md:grid-cols-2 md:gap-24">
             <div>
-              <div data-reveal className="flex items-baseline gap-[16px] text-[10px] tracking-[0.34em] uppercase text-[var(--color-pf-navy)]/50 mb-[26px]">
-                <span className="text-[var(--color-pf-gold)]">Propósito</span><span>Misión</span>
-              </div>
-              <h3 data-reveal className="font-serif font-light text-[clamp(30px,4vw,48px)] leading-[1.1] mb-8 text-[var(--color-pf-navy)]">
-                Un servicio integral y transparente
-              </h3>
-              <p data-reveal className="text-[15px] md:text-[16px] leading-[1.8] text-[var(--color-pf-dark)] font-normal">
+              <h2 data-reveal className="mb-6 font-serif text-[clamp(32px,3.6vw,48px)] leading-[1.1] tracking-[-0.02em] text-[var(--color-pf-navy)]">Misión</h2>
+              <p data-reveal className={body}>
                 Brindar un servicio integral, confiable y transparente en la comercialización de lotes campestres exclusivos, ubicados en áreas naturales estratégicas. Acompañamos a nuestros clientes en cada etapa del proceso, promoviendo proyectos sostenibles que armonicen con la naturaleza y generen bienestar social y ambiental para las comunidades donde operamos.
               </p>
             </div>
-            <div>
-              <div data-reveal className="flex items-baseline gap-[16px] text-[10px] tracking-[0.34em] uppercase text-[var(--color-pf-navy)]/50 mb-[26px]">
-                <span className="text-[var(--color-pf-gold)]">Horizonte</span><span>Visión</span>
-              </div>
-              <h3 data-reveal className="font-serif font-light text-[clamp(30px,4vw,48px)] leading-[1.1] mb-8 text-[var(--color-pf-navy)]">
-                Líderes en lotes campestres
-              </h3>
-              <p data-reveal className="text-[15px] md:text-[16px] leading-[1.8] text-[var(--color-pf-dark)] font-normal">
+            <div className="md:mt-24">
+              <h2 data-reveal className="mb-6 font-serif text-[clamp(32px,3.6vw,48px)] leading-[1.1] tracking-[-0.02em] text-[var(--color-pf-navy)]">Visión</h2>
+              <p data-reveal className={body}>
                 Ser reconocidos a nivel nacional como la promotora líder en lotes campestres, destacándonos por ofrecer proyectos innovadores, sostenibles y de alta calidad, que conecten a las personas con la naturaleza y transformen el concepto de vida campestre.
               </p>
             </div>
           </div>
         </section>
 
-        {/* Valores Corporativos */}
-        <section className="bg-[#F9F7F3] text-[var(--color-pf-dark)] py-[clamp(100px,15vw,200px)] px-6 md:px-12 relative z-20">
-          <div className="max-w-[1500px] mx-auto">
-            <div className="text-center mb-20">
-              <div data-reveal className="flex justify-center items-baseline gap-[16px] text-[10px] tracking-[0.34em] uppercase text-[var(--color-pf-navy)]/50 mb-[26px]">
-                <span className="text-[var(--color-pf-gold)]">Principios</span><span>Lo que nos guía</span>
-              </div>
-              <h3 data-reveal className="font-serif font-light text-[clamp(36px,5vw,70px)] leading-[1] tracking-[-0.02em] text-[var(--color-pf-navy)]">Valores Corporativos</h3>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8">
-              {valores.map((v, i) => (
-                <div key={i} data-reveal className="text-center border-t border-[var(--color-pf-navy)]/10 pt-8">
-                  <div className="font-serif text-2xl text-[var(--color-pf-navy)] mb-4">{v.titulo}</div>
-                  <p className="text-[14px] leading-[1.7] text-[var(--color-pf-dark)]/70 font-normal">{v.texto}</p>
+        {/* Valores */}
+        <section className="relative z-20 bg-[var(--color-pf-beige-light)] px-6 py-[clamp(88px,11vw,168px)] text-[var(--color-pf-dark)] md:px-12">
+          <div className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-12">
+            <h2 data-reveal className={`${h2} lg:col-span-4`}>Lo que nos guía</h2>
+            <dl className="lg:col-span-8">
+              {valores.map(v => (
+                <div key={v.titulo} data-reveal="fade" className="grid gap-2 border-t border-[var(--color-pf-navy)]/20 py-7 md:grid-cols-[220px_1fr] md:gap-8">
+                  <dt className="font-serif text-[26px] leading-[1.2] text-[var(--color-pf-navy)]">{v.titulo}</dt>
+                  <dd className={body}>{v.texto}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        {/* Razones */}
+        <section className="relative z-20 bg-[var(--color-pf-bg)] px-6 py-[clamp(88px,11vw,168px)] text-[var(--color-pf-dark)] md:px-12">
+          <div className="mx-auto max-w-[1200px]">
+            <h2 data-reveal className={`${h2} mb-14 md:mb-20`}>Tres razones para elegirnos</h2>
+            <div className="grid gap-12 md:grid-cols-3 md:gap-12">
+              {razones.map(r => (
+                <div key={r.titulo} data-reveal="fade">
+                  <h3 className="mb-4 font-serif text-[clamp(26px,2.4vw,34px)] leading-[1.15] text-[var(--color-pf-navy)]">{r.titulo}</h3>
+                  <p className={body}>{r.texto}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="bg-[var(--color-pf-bg)] text-[var(--color-pf-dark)] py-[clamp(100px,15vw,200px)] px-6 md:px-12 relative z-20">
-          <div className="max-w-[1500px] mx-auto">
-            <div className="overflow-hidden mb-20 text-center">
-              <h3 data-reveal className="font-serif font-light text-[clamp(36px,5vw,70px)] leading-[1] m-0 tracking-[-0.02em] text-[var(--color-pf-navy)]">Tres razones para elegirnos</h3>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8">
-              {razones.map((r, i) => (
-                <div key={i} className="group relative">
-                  <div data-reveal className="flex flex-col h-full border border-[var(--color-pf-navy)]/10 p-8 md:p-12 bg-white/50 hover:bg-white transition-colors duration-500 rounded-lg">
-                    <div className="flex items-baseline justify-between pb-6 border-b border-[var(--color-pf-navy)]/10">
-                      <span className="font-mono text-[14px] tracking-[0.2em] text-[var(--color-pf-gold)]">{r.num}</span>
-                      <span className="text-[10px] tracking-[0.3em] uppercase text-[var(--color-pf-navy)]/50">{r.kicker}</span>
-                    </div>
-                    <div className="font-serif font-light text-[clamp(28px,3vw,40px)] leading-[1.1] mt-12 mb-6 text-[var(--color-pf-navy)] group-hover:text-[var(--color-pf-gold)] transition-colors">{r.titulo}</div>
-                    <p className="text-[15px] leading-[1.8] text-[var(--color-pf-dark)]/80 font-normal mt-auto">{r.texto}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Cifras Corporativas */}
-        <section ref={cifrasRef} className="relative min-h-screen bg-[var(--color-pf-navy)] text-white overflow-hidden flex items-center py-32">
+        {/* Cifras */}
+        <section ref={cifrasRef} data-theme="dark" className="relative flex min-h-[80svh] items-end overflow-hidden bg-[var(--color-pf-navy)] text-white">
           <div ref={cifrasImgRef} className="absolute inset-[-10%] z-0">
-             <Image src="/assets/real/Lagos-del-palmar.jpeg" alt="Cifras Background" fill className="object-cover opacity-20 mix-blend-luminosity grayscale" />
+            <Image src="/assets/real/Lagos-del-palmar.jpeg" alt="" fill sizes="120vw" className="object-cover" />
           </div>
-          <div className="relative z-10 max-w-[1500px] mx-auto w-full px-6 md:px-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
-               <div className="lg:col-span-4">
-                 <div data-reveal className="flex items-baseline gap-[16px] text-[10px] tracking-[0.34em] uppercase text-white/50 mb-[26px]">
-                    <span className="text-[var(--color-pf-gold)]">Reporte</span><span>La compañía en cifras</span>
-                 </div>
-                 <h2 data-reveal className="font-serif font-light text-[clamp(40px,5vw,70px)] leading-[1] text-white">
-                    Un historial de <br/><span className="text-[var(--color-pf-gold)]">crecimiento sólido</span>
-                 </h2>
-               </div>
-               <div className="lg:col-span-8 grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-4 border-t border-b border-white/20 py-16">
-                  {[
-                    { val: config.empresa_proyectos || "3", label: "Proyectos activos" },
-                    { val: config.empresa_hectareas || "39", label: "Hectáreas en desarrollo" },
-                    { val: config.empresa_lotes || "554", label: "Lotes disponibles" },
-                    { val: config.empresa_area_desde || "300", label: "m² desde" },
-                  ].map((c, i, arr) => (
-                    <div key={i} className={`text-center ${i < arr.length - 1 ? "md:border-r border-white/20" : ""} px-4`}>
-                      <div data-reveal className="font-serif text-[clamp(50px,6vw,90px)] font-light leading-none mb-4">{c.val}</div>
-                      <div data-reveal className="text-[10px] tracking-[0.2em] uppercase text-[var(--color-pf-gold)] font-mono">{c.label}</div>
-                    </div>
-                  ))}
-               </div>
-            </div>
+          <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-pf-navy)] via-[var(--color-pf-navy)]/80 to-[var(--color-pf-navy)]/25" />
+          <div className="relative z-10 mx-auto w-full max-w-[1296px] px-6 pb-16 pt-48 md:px-12 md:pb-24">
+            <h2 data-reveal className="mb-12 font-serif text-[clamp(34px,4.6vw,64px)] leading-[1.08] tracking-[-0.02em] text-white">La compañía en cifras</h2>
+            <dl className="grid grid-cols-2 gap-x-8 gap-y-10 border-t border-white/30 pt-10 md:grid-cols-4">
+              {[
+                { val: config.empresa_proyectos || "3", label: "proyectos activos" },
+                { val: config.empresa_hectareas || "39", label: "hectáreas en desarrollo" },
+                { val: config.empresa_lotes || "554", label: "lotes disponibles" },
+                { val: `${config.empresa_area_desde || "300"} m²`, label: "área desde" },
+              ].map(f => (
+                <div key={f.label} data-reveal="fade" className="flex flex-col-reverse justify-end gap-3">
+                  <dt className="text-[16px] text-white/90">{f.label}</dt>
+                  <dd className="whitespace-nowrap font-serif text-[clamp(44px,5.4vw,80px)] leading-none lining-nums">{f.val}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
 
-        {/* Compromiso con el Desarrollo Sostenible */}
-        <section className="bg-[var(--color-pf-bg)] text-[var(--color-pf-dark)] py-[clamp(100px,15vw,200px)] px-6 md:px-12 relative z-20">
-          <div className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16">
-            <div className="lg:col-span-5">
-              <div data-reveal className="flex items-baseline gap-[16px] text-[10px] tracking-[0.34em] uppercase text-[var(--color-pf-navy)]/50 mb-[26px]">
-                <span className="text-[var(--color-pf-gold)]">Compromiso</span><span>Con el Desarrollo</span>
-              </div>
-              <h3 data-reveal className="font-serif font-light text-[clamp(32px,4.5vw,56px)] leading-[1.1] mb-8 text-[var(--color-pf-navy)]">
-                Responsable <span className="text-[var(--color-pf-gold)]">&</span> Sostenible
-              </h3>
-              <p data-reveal className="text-[15px] md:text-[16px] leading-[1.8] text-[var(--color-pf-dark)]/80 font-normal mb-8">
+        {/* Desarrollo sostenible */}
+        <section className="relative z-20 bg-[var(--color-pf-bg)] px-6 py-[clamp(88px,11vw,168px)] text-[var(--color-pf-dark)] md:px-12">
+          <div className="mx-auto grid max-w-[1200px] gap-14 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:sticky lg:top-32 lg:col-span-5 lg:self-start">
+              <h2 data-reveal className={`${h2} mb-6`}>Desarrollo responsable y sostenible</h2>
+              <p data-reveal className={body}>
                 Creemos que el desarrollo inmobiliario no debe estar reñido con la conservación del entorno. Aplicamos un enfoque responsable y sostenible en cada proyecto, garantizando armonía entre crecimiento económico, bienestar social y respeto ambiental.
               </p>
-              <p data-reveal className="text-[14px] leading-[1.8] text-[var(--color-pf-dark)]/65 font-normal italic">
-                No solo comercializamos lotes: impulsamos un modelo de vida conectado con la naturaleza.
-              </p>
             </div>
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-8">
-              {compromisos.map((c, i) => (
-                <div key={i} data-reveal className="flex gap-4">
-                  <span className="w-6 h-6 rounded-full border border-[var(--color-pf-gold)] flex items-center justify-center flex-shrink-0 mt-1">
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="text-[var(--color-pf-gold)]"><polyline points="20 6 9 17 4 12" /></svg>
-                  </span>
-                  <div>
-                    <div className="font-serif text-lg text-[var(--color-pf-navy)] mb-1">{c.titulo}</div>
-                    <p className="text-[13px] leading-[1.7] text-[var(--color-pf-dark)]/70 font-normal">{c.texto}</p>
-                  </div>
-                </div>
+            <ul className="lg:col-span-7">
+              {compromisos.map(c => (
+                <li key={c.titulo} data-reveal="fade" className="border-t border-[var(--color-pf-navy)]/20 py-7">
+                  <h3 className="mb-2 font-serif text-[24px] leading-[1.25] text-[var(--color-pf-navy)]">{c.titulo}</h3>
+                  <p className={`${body} max-w-[62ch]`}>{c.texto}</p>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </section>
 
         {/* Asesores */}
-        <section className="bg-[#F9F7F3] text-[var(--color-pf-dark)] py-[clamp(100px,15vw,220px)] px-6 md:px-12 relative z-20">
-          <div className="max-w-[1500px] mx-auto text-center mb-24">
-             <div data-reveal className="flex justify-center items-baseline gap-[16px] text-[10px] tracking-[0.34em] uppercase text-[var(--color-pf-navy)]/50 mb-[26px]">
-                <span className="text-[var(--color-pf-gold)]">Equipo</span><span>Nuestros Asesores</span>
-             </div>
-             <h2 data-reveal className="font-serif font-light text-[clamp(36px,5vw,70px)] leading-[1] tracking-[-0.02em] text-[var(--color-pf-navy)]">Alguien que conoce cada lote</h2>
-             <p data-reveal className="max-w-[700px] mx-auto text-[15px] leading-[1.8] text-[var(--color-pf-dark)]/70 font-normal mt-8">
-               Contamos con un equipo humano altamente calificado y comprometido: asesores comerciales, ingenieros y arquitectos, abogados, profesionales en administración y finanzas, técnicos de campo y especialistas en sostenibilidad.
-             </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 max-w-[1200px] mx-auto">
-            {asesores.map((a, i) => (
-              <div key={i} className="group text-center">
-                 <div data-parallax className="overflow-hidden relative w-full aspect-[3/4] mb-8 bg-gray-200">
-                    <div data-zoom className="absolute inset-[-10%] w-[120%] h-[120%]">
-                      {a.img && <Image src={a.img} alt={a.nombre} fill className="object-cover grayscale transition-all duration-700 group-hover:grayscale-0 group-hover:scale-105" />}
+        <section className="relative z-20 bg-[var(--color-pf-beige-light)] px-6 py-[clamp(88px,11vw,168px)] text-[var(--color-pf-dark)] md:px-12">
+          <div className="mx-auto max-w-[1200px]">
+            <h2 data-reveal className={h2}>Alguien que conoce cada lote</h2>
+            <p data-reveal className={`${body} mt-6 max-w-[65ch]`}>
+              Contamos con un equipo de asesores comerciales, ingenieros y arquitectos, abogados, profesionales en administración y finanzas, técnicos de campo y especialistas en sostenibilidad.
+            </p>
+            <ul className="mt-14 border-b border-[var(--color-pf-navy)]/20">
+              {asesores.map(a => {
+                const foto = retrato(a);
+                return (
+                  <li key={a.id} data-reveal="fade" className="flex flex-col gap-4 border-t border-[var(--color-pf-navy)]/20 py-7 sm:flex-row sm:items-center sm:gap-8">
+                    {foto && <Image src={foto} alt={a.nombre} width={96} height={96} className="size-24 rounded-full object-cover" />}
+                    <div className="flex-1">
+                      <h3 className="font-serif text-[clamp(26px,2.6vw,36px)] leading-[1.15] text-[var(--color-pf-navy)]">{a.rol}</h3>
+                      <p className="mt-1 text-[16px] text-[var(--color-pf-dark)]/85">{a.nombre}</p>
                     </div>
-                    <div className="absolute inset-0 bg-[var(--color-pf-navy)]/20 mix-blend-multiply group-hover:opacity-0 transition-opacity duration-700"></div>
-                 </div>
-                 <h4 data-reveal className="font-serif text-[28px] text-[var(--color-pf-navy)]">{a.nombre}</h4>
-                 <div data-reveal className="text-[10px] tracking-[0.2em] uppercase text-[var(--color-pf-gold)] font-mono mt-3">{a.rol}</div>
-                 <div data-reveal className="mt-8">
-                   <Link href={a.whatsapp || "/contacto"} target={a.whatsapp ? "_blank" : "_self"} className="inline-block border-b border-[var(--color-pf-navy)] pb-1 text-[12px] uppercase tracking-widest text-[var(--color-pf-navy)] hover:text-[var(--color-pf-gold)] hover:border-[var(--color-pf-gold)] transition-colors">
-                     Agenda por WhatsApp
-                   </Link>
-                 </div>
-              </div>
-            ))}
+                    <Link href={a.whatsapp || "/contacto"} target={a.whatsapp ? "_blank" : "_self"} rel="noopener noreferrer" className={`self-start py-2 text-[16px] sm:self-center ${textLink}`}>
+                      Escribir por WhatsApp
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </section>
       </main>

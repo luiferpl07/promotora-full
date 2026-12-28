@@ -47,12 +47,14 @@ export default function ScrollBadge() {
       onLeave: () => {
         // Once past the hero bring it back (progress counter becomes useful)
         if (badgeRef.current) {
+          badgeRef.current.dataset.pastHero = "";
           gsap.to(badgeRef.current, { opacity: 1, duration: 0.6, ease: "power2.out", pointerEvents: "auto" });
         }
       },
       onEnterBack: () => {
         // Re-entering hero from below — fade it out again
         if (badgeRef.current) {
+          delete badgeRef.current.dataset.pastHero;
           gsap.to(badgeRef.current, { opacity: 0, duration: 0.4, ease: "power2.in", pointerEvents: "none" });
         }
       },
@@ -67,6 +69,7 @@ export default function ScrollBadge() {
   return (
     <div
       ref={badgeRef}
+      data-scroll-badge
       className="fixed top-24 left-8 md:top-32 md:left-12 z-50 text-[var(--color-pf-gold)] drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)] flex flex-col items-center gap-6 pointer-events-none"
     >
       {/* Circular spinning badge */}
@@ -104,7 +107,7 @@ export default function ScrollBadge() {
       </div>
 
       {/* Vertical progress line + counter */}
-      <div className="flex flex-col items-center gap-4 mt-8">
+      <div className="hidden md:flex flex-col items-center gap-4 mt-8">
         <div className="w-[1px] h-10 bg-current opacity-40" />
         <span
           ref={scrollProgressRef}

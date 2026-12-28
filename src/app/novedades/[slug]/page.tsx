@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import ScrollBadge from "@/components/ScrollBadge";
 import { useRef, useState, useEffect } from "react";
 import { usePageMotion } from "@/hooks/usePageMotion";
+import { btnNavy, textLink } from "@/lib/ui";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -47,8 +48,8 @@ export default function NovedadDetail() {
     return d.toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" });
   };
 
-  if (loading) return <div className="min-h-screen bg-[var(--color-pf-bg)] flex items-center justify-center">Cargando...</div>;
-  if (!novedad) return <div className="min-h-screen bg-[var(--color-pf-bg)] flex items-center justify-center">Novedad no encontrada.</div>;
+  if (loading) return <div className="min-h-screen bg-[var(--color-pf-bg)] flex items-center justify-center">Cargando…</div>;
+  if (!novedad) return <div className="min-h-screen bg-[var(--color-pf-bg)] flex items-center flex-col gap-6 justify-center">No encontramos esta novedad. <Link href="/novedades" className={textLink}>Ver todas las novedades</Link></div>;
 
   return (
     <div ref={container} className="bg-[var(--color-pf-navy)]">
@@ -56,40 +57,28 @@ export default function NovedadDetail() {
       <ScrollBadge />
       <main className="overflow-x-hidden font-sans relative z-10 text-[var(--color-pf-bg)]">
 
-        <section className="relative min-h-[80vh] flex flex-col items-center justify-center pt-32 pb-24 px-8 overflow-hidden bg-[var(--color-pf-navy)]">
+        <section data-theme="dark" className="relative flex min-h-[80svh] flex-col items-center justify-center overflow-hidden bg-[var(--color-pf-navy)] px-6 pb-[22vh] pt-36">
           <div className="absolute inset-0 z-0">
-            {novedad.imgDestacada && (
-              <Image src={novedad.imgDestacada} alt={novedad.titulo} fill className="object-cover opacity-60 mix-blend-luminosity grayscale-[50%]" priority />
-            )}
-             <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-pf-navy)]/80 via-black/50 to-black/80"></div>
+            {novedad.imgDestacada && <Image src={novedad.imgDestacada} alt="" fill sizes="100vw" className="object-cover" priority />}
+            <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-pf-navy)]/85 via-[var(--color-pf-navy)]/60 to-[var(--color-pf-navy)]/80" />
           </div>
-
-          <div className="relative z-10 text-center w-full max-w-[1000px] mx-auto mt-auto pb-[10vh]">
-            <div className="overflow-hidden mb-6 flex justify-center">
-              <span className="hero-title-line font-mono text-[11px] tracking-[0.4em] uppercase text-[var(--color-pf-gold)]">{formatDate(novedad.fecha)}</span>
-            </div>
-            <h1 className="font-serif text-[clamp(32px,6vw,80px)] uppercase tracking-tighter leading-[0.95] font-normal text-white drop-shadow-2xl">
-              <div className="overflow-hidden"><div className="hero-title-line">{novedad.titulo}</div></div>
+          <div className="relative z-10 mx-auto w-full max-w-[1000px] text-center">
+            <h1 className="overflow-hidden pb-2 font-serif text-[clamp(36px,6vw,84px)] leading-[1.05] tracking-[-0.03em] text-balance text-white">
+              <span className="hero-title-line block">{novedad.titulo}</span>
             </h1>
+            <time dateTime={novedad.fecha} className="mt-5 block text-[16px] text-white/90">{formatDate(novedad.fecha)}</time>
           </div>
         </section>
 
-        <section data-arch-edge="14" className="bg-[var(--color-pf-bg)] text-[var(--color-pf-dark)] -mt-[14vh] pt-[calc(14vh+3rem)] pb-[clamp(80px,10vw,150px)] px-6 md:px-12 relative z-20">
-          <div className="max-w-[800px] mx-auto">
-            <p data-reveal className="text-[18px] leading-[1.9] text-[var(--color-pf-navy)]/80 font-light mb-12">
-              {novedad.resumen}
-            </p>
+        <section data-arch-edge="14" className="relative z-20 -mt-[14vh] bg-[var(--color-pf-bg)] px-6 pb-[clamp(80px,10vw,150px)] pt-[calc(14vh+3rem)] text-[var(--color-pf-dark)] md:px-12">
+          <div className="mx-auto max-w-[68ch]">
+            <p data-reveal className="font-serif text-[clamp(22px,2vw,28px)] leading-[1.5] text-pretty text-[var(--color-pf-navy)]">{novedad.resumen}</p>
             {novedad.contenido && (
-              <div data-reveal className="text-[16px] leading-[1.9] text-[var(--color-pf-dark)]/70 font-light whitespace-pre-line">
-                {novedad.contenido}
-              </div>
+              <div data-reveal="fade" className="mt-10 whitespace-pre-line text-[17px] leading-[1.8] text-[var(--color-pf-dark)]/90">{novedad.contenido}</div>
             )}
-
-            <div data-reveal className="mt-20 pt-10 border-t border-[var(--color-pf-navy)]/10 flex justify-between items-center flex-wrap gap-6">
-              <Link href="/novedades" className="font-mono text-[10px] tracking-widest uppercase text-[var(--color-pf-navy)]/60 hover:text-[var(--color-pf-gold)] transition-colors">← Todas las novedades</Link>
-              <Link href="/contacto" className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-[var(--color-pf-navy)] !text-white hover:bg-[var(--color-pf-gold)] hover:!text-[var(--color-pf-navy)] transition-colors text-[11px] uppercase tracking-[0.2em] font-semibold">
-                Agenda tu visita
-              </Link>
+            <div data-reveal="fade" className="mt-16 flex flex-wrap items-center justify-between gap-6 border-t border-[var(--color-pf-navy)]/20 pt-10">
+              <Link href="/novedades" className={`py-2 text-[16px] ${textLink}`}>Todas las novedades</Link>
+              <Link href="/contacto" className={btnNavy}>Agendar visita</Link>
             </div>
           </div>
         </section>
