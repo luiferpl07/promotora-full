@@ -1,22 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useLenis } from "lenis/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { DUR, EASE, prefersReducedMotion } from "@/lib/motion";
-import { markPageCovered, releasePage } from "@/lib/pageReveal";
+import HomeIntro, { type HomeIntroHandle } from "@/components/HomeIntro";
+import { markPageCovered, releasePage, whenHeroReady } from "@/lib/pageReveal";
 
 /**
  * Route curtain. The site's motif is the arch, so the curtain is one: a navy
  * dome that rises from below, holds on the name of the destination while the
  * next page mounts, and keeps travelling upward to uncover it. The first
  * visit starts with the curtain already down and simply lifts it.
+ *
+ * The home page has its own opening (HomeIntro): it builds the name instead of
+ * showing a label, whether the visitor lands there or comes from another page.
  */
 
 const LABELS: Record<string, string> = {
-  "/": "Inicio",
   "/proyectos": "Proyectos",
   "/nosotros": "Nosotros",
   "/como-comprar": "Cómo comprar",
@@ -35,6 +38,9 @@ function isAdmin(pathname: string) {
   return pathname === "/admin" || pathname.startsWith("/admin/");
 }
 
+// How long the home intro waits for the hero's photo or video once it is built.
+const HERO_WAIT = 3500;
+
 // Curtain geometry: a 160vh capsule whose top and bottom are 30vh-deep
 // ellipses. Covered = its flat middle fills the viewport.
 const Y_BELOW = "100vh";
@@ -49,6 +55,10 @@ export default function PageTransition() {
   const curtainRef = useRef<HTMLDivElement>(null);
   const labelWrapRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
+  const introRef = useRef<HomeIntroHandle>(null);
+  // Set while the home intro is on screen; settles once the name is built.
+  const introBuilt = useRef<Promise<void> | null>(null);
+  const [startsAtHome] = useState(pathname === "/");
   const busy = useRef(false);
   const navigating = useRef(false);
   const lenisRef = useRef(lenis);
@@ -56,6 +66,7 @@ export default function PageTransition() {
 
   useEffect(() => {
     lenisRef.current = lenis;
+    if (busy.current) lenis?.stop();
   }, [lenis]);
 
   // ── Lift the curtain and hand the page its entrance ──────────────────────
@@ -72,6 +83,10 @@ export default function PageTransition() {
     window.scrollTo(0, 0);
     ScrollTrigger.refresh();
 
+    const intro = introRef.current;
+    const built = introBuilt.current;
+    introBuilt.current = null;
+
     const done = () => {
       gsap.set([curtain, labelWrap], { visibility: "hidden" });
       busy.current = false;
@@ -80,6 +95,18 @@ export default function PageTransition() {
       // Lets fixed chrome (the nav) re-read the surface it now sits on.
       window.dispatchEvent(new Event("pf:revealed"));
     };
+
+    if (intro && built && window.location.pathname === "/") {
+      built
+        .then(() => whenHeroReady(HERO_WAIT))
+        .then(() => {
+          // The intro is just as navy as the curtain: nobody sees the swap.
+          gsap.set([curtain, labelWrap], { visibility: "hidden" });
+          intro.open(() => releasePage({ title: true }), done);
+        });
+      return;
+    }
+    intro?.hide();
 
     if (prefersReducedMotion()) {
       gsap
@@ -114,7 +141,9 @@ export default function PageTransition() {
       label.textContent = labelFor(nextPath);
       router.prefetch(href);
 
+      const toHome = nextPath === "/";
       const push = () => {
+        if (toHome) introBuilt.current = introRef.current?.build(1.6) ?? null;
         router.push(href, { scroll: false });
         // If the route never commits (network error), never trap the user.
         fallbackTimer.current = window.setTimeout(lift, 6000);
@@ -127,17 +156,17 @@ export default function PageTransition() {
           .set(labelWrap, { opacity: 0, visibility: "visible" })
           .set(label, { yPercent: 0 })
           .to(curtain, { opacity: 1, duration: 0.3, ease: "none" })
-          .to(labelWrap, { opacity: 1, duration: 0.2 });
+          .to(labelWrap, { opacity: toHome ? 0 : 1, duration: 0.2 });
         return;
       }
 
       gsap
         .timeline({ onComplete: push })
         .set(curtain, { y: Y_BELOW, opacity: 1, visibility: "visible" })
-        .set(labelWrap, { opacity: 1, visibility: "visible" })
+        .set(labelWrap, { opacity: toHome ? 0 : 1, visibility: "visible" })
         .set(label, { yPercent: 110 })
         .to(curtain, { y: Y_COVER, duration: 1, ease: EASE.inOut })
-        .to(label, { yPercent: 0, duration: DUR.m, ease: EASE.out }, "-=0.35");
+        .to(label, { yPercent: 0, duration: toHome ? 0 : DUR.m, ease: EASE.out }, toHome ? ">" : "-=0.35");
     },
     [router, lift]
   );
@@ -160,6 +189,18 @@ export default function PageTransition() {
     history.scrollRestoration = "manual";
     gsap.set(curtain, { y: Y_COVER });
     busy.current = true;
+    if (window.location.pathname === "/" && introRef.current) {
+      gsap.set(labelWrap, { opacity: 0 });
+      // A reload in the same visit has already seen it: play it faster.
+      let seen = false;
+      try {
+        seen = sessionStorage.getItem("pf-intro") === "1";
+        sessionStorage.setItem("pf-intro", "1");
+      } catch {}
+      introBuilt.current = introRef.current.build(seen ? 1.5 : 1);
+      const raf = requestAnimationFrame(lift);
+      return () => cancelAnimationFrame(raf);
+    }
     const id = window.setTimeout(lift, 450);
     return () => window.clearTimeout(id);
   }, [lift]);
@@ -218,6 +259,7 @@ export default function PageTransition() {
         ref={labelWrapRef}
         aria-hidden="true"
         className="pf-curtain pf-curtain--boot fixed inset-0 z-[151] flex flex-col items-center justify-center gap-5 pointer-events-none"
+        style={startsAtHome ? { opacity: 0 } : undefined}
       >
         <span className="block overflow-hidden pb-[0.12em]">
           <span
@@ -229,6 +271,7 @@ export default function PageTransition() {
         </span>
         <span className="block h-px w-16 bg-[var(--color-pf-gold)]/70" />
       </div>
+      <HomeIntro ref={introRef} initial={startsAtHome} />
     </>
   );
 }

@@ -4,25 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { DUR, EASE, prefersReducedMotion } from "@/lib/motion";
-import { onPageReveal } from "@/lib/pageReveal";
+import HomeTitle from "@/components/HomeTitle";
+import { isTitleOnScreen, onPageReveal, signalHeroReady } from "@/lib/pageReveal";
 
 gsap.registerPlugin(useGSAP);
 
 const DEFAULT_IMG_DIA = "/assets/real/Lagos-del-palmar.jpeg";
 const DEFAULT_IMG_NOCHE = "/assets/real/Escena-4.png";
-
-/** Splits a word into masked letters; the page animates `[data-hero-char]`. */
-function MaskedWord({ word }: { word: string }) {
-  return (
-    <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]" aria-hidden="true">
-      {Array.from(word).map((ch, i) => (
-        <span key={i} data-hero-char className="inline-block will-change-transform">
-          {ch}
-        </span>
-      ))}
-    </span>
-  );
-}
 
 /**
  * Home hero. It only owns its entrance (played when the route curtain lifts);
@@ -30,6 +18,9 @@ function MaskedWord({ word }: { word: string }) {
  * rising dome. Every animated element is tagged with a `data-hero-*` hook.
  * Entrance and exit animate different elements or properties, so a scroll
  * that starts mid-entrance never fights it.
+ *
+ * When the home intro has already built the title, the hero skips that part
+ * of its entrance and only brings in what surrounds it.
  */
 export default function Hero() {
   const container = useRef<HTMLElement>(null);
@@ -58,6 +49,14 @@ export default function Hero() {
       .finally(() => setIsLoaded(true));
   }, []);
 
+  // Tells the intro there is something to reveal behind it.
+  useEffect(() => {
+    if (!isLoaded || media.videoDia) return;
+    const img = new window.Image();
+    img.onload = img.onerror = signalHeroReady;
+    img.src = media.imgDia;
+  }, [isLoaded, media.videoDia, media.imgDia]);
+
   useGSAP(
     (_, contextSafe) => {
       if (prefersReducedMotion()) return;
@@ -71,10 +70,25 @@ export default function Hero() {
       gsap.set(q("[data-hero-fade-in]"), { opacity: 0, y: 16 });
 
       const play = contextSafe!(() => {
-        gsap
+        const titled = isTitleOnScreen();
+        if (titled) {
+          gsap.set(q("[data-hero-char]"), { yPercent: 0 });
+          gsap.set(q("[data-hero-script]"), { clipPath: "inset(-30% -6% -30% -6%)" });
+          // The arch opens onto the first shot, not wherever the video got to.
+          container.current?.querySelectorAll("video").forEach((v) => { v.currentTime = 0; });
+        }
+        const entrance = gsap
           .timeline()
           .to(q("[data-hero-media]"), { scale: 1, duration: 2.4, ease: EASE.out }, 0)
           .to(q("[data-hero-overlay]"), { opacity: 1, duration: DUR.l, ease: "none" }, 0)
+          .to(q("[data-hero-line-in]"), { scaleY: 1, duration: 1.4, ease: EASE.inOut }, 0.6)
+          .to(
+            q("[data-hero-fade-in]"),
+            { opacity: 1, y: 0, duration: DUR.m, ease: EASE.out, stagger: 0.12 },
+            1.1
+          );
+        if (titled) return;
+        entrance
           .to(
             q("[data-hero-char]"),
             { yPercent: 0, duration: DUR.l, ease: EASE.out, stagger: 0.035 },
@@ -84,12 +98,6 @@ export default function Hero() {
             q("[data-hero-script]"),
             { clipPath: "inset(-30% -6% -30% -6%)", duration: 1.6, ease: EASE.write },
             0.75
-          )
-          .to(q("[data-hero-line-in]"), { scaleY: 1, duration: 1.4, ease: EASE.inOut }, 0.6)
-          .to(
-            q("[data-hero-fade-in]"),
-            { opacity: 1, y: 0, duration: DUR.m, ease: EASE.out, stagger: 0.12 },
-            1.1
           );
       });
 
@@ -116,7 +124,7 @@ export default function Hero() {
             className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${isDay ? "opacity-100" : "opacity-0"}`}
           >
             {media.videoDia ? (
-              <video src={media.videoDia} className="w-full h-full object-cover" autoPlay muted loop playsInline />
+              <video src={media.videoDia} onLoadedData={signalHeroReady} onError={signalHeroReady} className="w-full h-full object-cover" autoPlay muted loop playsInline />
             ) : (
               <div className="w-full h-full bg-cover bg-center bg-no-repeat" style={{ backgroundImage: `url('${media.imgDia}')` }} />
             )}
@@ -156,34 +164,11 @@ export default function Hero() {
       </div>
 
       {/* ── Title ──────────────────────────────────────────────────────── */}
-      <div className="relative z-10 flex flex-col justify-between h-full pointer-events-none">
-        <div className="h-24" />
-
-        <div className="text-center relative flex-1 flex flex-col items-center justify-center mt-[-6vh]">
-          <h1
-            aria-label="Promotoras Full — Lotes Campestres"
-            className="font-serif uppercase font-normal drop-shadow-[0_10px_30px_rgba(10,15,30,0.45)]"
-          >
-            <span className="block text-[clamp(52px,13vw,190px)] tracking-[-0.02em] leading-[0.82]">
-              <MaskedWord word="PROMOTORAS" />
-            </span>
-            <span className="block text-[clamp(44px,11vw,160px)] tracking-[-0.01em] leading-[0.88] mt-1">
-              <MaskedWord word="FULL" />
-            </span>
-          </h1>
-
-          <span
-            data-hero-script
-            aria-hidden="true"
-            className="font-script text-[clamp(28px,6.5vw,100px)] text-[var(--color-pf-gold)] mt-3 md:mt-1 block px-[0.2em]"
-            style={{ textShadow: "2px 4px 12px rgba(0,0,0,0.45)" }}
-          >
-            Lotes Campestres
-          </span>
-        </div>
+      <div className="relative z-10 h-full pointer-events-none">
+        <HomeTitle hook="hero" />
 
         {/* ── Bottom bar: tagline + day/night toggle ─────────────────── */}
-        <div data-hero-bar className="pointer-events-auto w-full px-8 md:px-16 pb-8 md:pb-12">
+        <div data-hero-bar className="pointer-events-auto absolute inset-x-0 bottom-0 px-8 md:px-16 pb-8 md:pb-12">
           <div data-hero-fade-in className="flex flex-col md:flex-row justify-between items-center md:items-end gap-6 md:gap-0">
             <p className="hidden md:block w-1/3 font-serif text-[20px] text-white">Construye tu patrimonio</p>
 

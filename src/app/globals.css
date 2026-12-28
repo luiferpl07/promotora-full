@@ -171,6 +171,12 @@ html.lenis, html.lenis body {
   animation: pfCurtainFailsafe 0s linear 5s forwards;
 }
 
+/* Until the script takes over, the home intro shows only the outline of the name. */
+.pf-curtain--boot [data-intro-char],
+.pf-curtain--boot [data-intro-script] {
+  opacity: 0;
+}
+
 @keyframes pfCurtainFailsafe {
   to {
     visibility: hidden;
