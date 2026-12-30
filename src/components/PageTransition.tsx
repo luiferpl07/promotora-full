@@ -29,7 +29,9 @@ const LABELS: Record<string, string> = {
 
 function labelFor(pathname: string) {
   if (LABELS[pathname]) return LABELS[pathname];
-  if (pathname.startsWith("/proyectos/")) return "Proyectos";
+  // Project links carry their name in data-curtain-label; without it, the slug
+  // still reads as the project ("lagos-del-palmar" → "lagos del palmar").
+  if (pathname.startsWith("/proyectos/")) return pathname.split("/")[2].replace(/-/g, " ");
   if (pathname.startsWith("/novedades/")) return "Novedades";
   return "Promotoras Full";
 }
@@ -128,7 +130,7 @@ export default function PageTransition() {
 
   // ── Drop the curtain, then navigate underneath it ────────────────────────
   const go = useCallback(
-    (href: string, nextPath: string) => {
+    (href: string, nextPath: string, name?: string) => {
       const curtain = curtainRef.current;
       const label = labelRef.current;
       const labelWrap = labelWrapRef.current;
@@ -138,7 +140,7 @@ export default function PageTransition() {
       navigating.current = true;
       markPageCovered();
       lenisRef.current?.stop();
-      label.textContent = labelFor(nextPath);
+      label.textContent = name || labelFor(nextPath);
       router.prefetch(href);
 
       const toHome = nextPath === "/";
@@ -240,7 +242,7 @@ export default function PageTransition() {
       if (url.pathname.startsWith("/api") || /\.[a-z0-9]+$/i.test(url.pathname)) return;
 
       e.preventDefault();
-      go(url.pathname + url.search + url.hash, url.pathname);
+      go(url.pathname + url.search + url.hash, url.pathname, anchor.dataset.curtainLabel);
     };
 
     document.addEventListener("click", onClick, true);
@@ -261,10 +263,10 @@ export default function PageTransition() {
         className="pf-curtain pf-curtain--boot fixed inset-0 z-[151] flex flex-col items-center justify-center gap-5 pointer-events-none"
         style={startsAtHome ? { opacity: 0 } : undefined}
       >
-        <span className="block overflow-hidden pb-[0.12em]">
+        <span className="block max-w-[1100px] overflow-hidden px-6 pb-[0.12em]">
           <span
             ref={labelRef}
-            className="block font-serif font-light uppercase tracking-[0.08em] text-[clamp(30px,5vw,64px)] leading-none text-[var(--color-pf-bg)]"
+            className="block text-balance text-center font-serif font-light uppercase tracking-[0.08em] text-[clamp(30px,5vw,64px)] leading-[1.15] text-[var(--color-pf-bg)]"
           >
             Promotoras Full
           </span>

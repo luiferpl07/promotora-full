@@ -70,7 +70,7 @@ export default function ProyectosGallery({ proyectos }: { proyectos: Project[] }
                 // The first project opens wide; the rest alternate photo and text.
                 const lead = i === 0;
                 return (
-                  <Link key={p.id} href={`/proyectos/${p.slug}`} className="group grid items-center gap-8 md:grid-cols-12 md:gap-14">
+                  <Link key={p.id} href={`/proyectos/${p.slug}`} data-curtain-label={p.nombre} className="group grid items-center gap-8 md:grid-cols-12 md:gap-14">
                     <div data-parallax className={`relative w-full overflow-hidden rounded-sm bg-[var(--color-pf-beige)] ${lead ? "aspect-[4/3] md:col-span-12 md:aspect-[21/10]" : `aspect-[4/3] md:col-span-7 ${i % 2 === 0 ? "md:order-2" : ""}`}`}>
                       <div data-zoom className="absolute inset-[-10%] h-[120%] w-[120%]">
                         {heroImg && <Image src={heroImg} alt="" fill sizes={lead ? "120vw" : "(min-width: 768px) 70vw, 120vw"} className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />}

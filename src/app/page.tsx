@@ -522,6 +522,7 @@ export default function Home() {
                     <div data-slide-copy>
                       <Link
                         href={`/proyectos/${p.slug}`}
+                        data-curtain-label={p.nombre}
                         className={btnLine}
                       >
                         Ver el proyecto
